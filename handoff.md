@@ -1,20 +1,35 @@
 # Y700 Live Theme 交接与进度手册
 
-> **最后更新**：2026-12-29（阶段 1 全里程碑 M0–M6 真机联调验收与文档归档完成；`v1.0.1` 已在 Y700 Gen 4 真机常驻运行）
+> **最后更新**：2026-12-30（`v1.1.0` 全机莫奈色系与桌面图标实时重着色升级完成并通过三组跨色系真机实拍验收，已在 Y700 Gen 4 真机常驻运行）
 
-## 1. 当前交付状态（阶段 1 完工）
+## 1. 当前交付状态（阶段 1 + `v1.1.0` 完工）
 
 - **公开仓库**：`https://github.com/dunix0g/y700-live-theme`（`main` 分支，MIT 许可证，已通过安全三门禁与 GitHub Actions 全绿签名构建）。
-- **已验收里程碑（M0–M6）**：
+- **当前真机版本（`v1.1.0` · `versionCode = 3`）**：
+  - **CI 构建与签名产物**：代码提交 `290c9a7`，GitHub Actions Run `52688374407`（2m3s 全绿：`check_public_safety` + `validate_packs` + Python `12/12` + Gradle `test` + `lintDebug` + `assembleRelease` + `apksigner` v2 通过），签名 APK 落盘 `dist/latest.apk`（`2,380,093` 字节，`sha256: 4169d0db58ed642048ff7540903d04f07e1bacbbed815fbf4c744d1192461109`），已通过 `y700-ctl apk-install y700-live/dist/latest.apk` 热更新安装并完成 5 包 / 9 原画增量同步。
+  - **R1 `MonetProfile` 与 ColorBlendr 显式广播**：5 套公开主题包及 9 张私人画师原画全部补齐 `monet` 区块（`telemetry:night` 主色从低饱和灰 `#2A2C31` 升级为 `#E8A23A` + `CMF` / `background_saturation=18`；`tactical:night` 使用 `CMF` / `background_saturation=12`）；`ColorBlendrBroadcaster` 在 `onCreate` 与转场落定（仅 `!isPreview`）发送显式广播 `com.drdisagree.colorblendr.action.APPLY_CONFIG`（`setPackage("com.drdisagree.colorblendr")`，extra `"config"` JSON），同时向回环桥 `/events` 上报 `dark_theme` 与 `monet`。
+  - **R2 左下角 HUD 精简**：保留全部 5 套包 `overlay.enabled: true`、`anchor: "bottom-left"`（避让 Y700 主屏右侧 2×4 应用图标列），仅精简掉与左上角 `Smartspacer` 重复的 `"date"` 项（`items: ["time", "battery", "tag"]`）。
+  - **R3/R4 回环桥重试与冷却优化**：维持 `ztool-reload-ui launcher-icons`、`4.5s` 去抖、`on_status_update` 与严格 **Fail-Closed** 门禁（`(keyguard is False) and (focus_pkg in ALLOWED_FOCUS_PKGS)`）；冷却下调为手动 `10s` / 自动 `300s`，新增 `10s` `_retry_timer` 主动重试队列、`monet.seed` 读取与可选 `y700-ctl ui-night` 探测；Python 单测 `12/12` 全通过。
+  - **R5 WebGL2 莫奈桌面模拟器**：`preview/` 新增 `deriveMonetPalette` 与可开关 `#launcher-sim-overlay`（模拟 Y700 主屏 Smartspacer + 右侧应用网格 + Dock），`?selftest=1` 仍保持 `24/24` 全通过、0 控制台错误。
+  - **ColorBlendr 宿主四项前置设置（已实机代点确认）**：
+    1. `Settings → Advanced → Tasker integration`：**ON**；
+    2. `Settings → Advanced → Update colors on screen off`：**OFF**；
+    3. `Settings → Advanced → ColorSpec version`：**`2026`**（上游 `MonetStyle.kt` 要求 `colorSpecVersion == 2` 才解锁 `CMF`）；
+    4. 关闭残留社区主题的 `Legacy color mapping`，并在 `Colors → Color palette` 重置色阶覆写后点击右下角 `Apply` 提交退出预览态（避免 `shadeOverrides` 锁死旧色阶及 `PreviewController.isPreviewActive` 屏蔽广播）。
+  - **`v1.1.0` 三组跨色系亮屏实时重着色真机实测结果**：
+    | 验收用例 | 目标场景 | `y700-ctl theme-status` 实测 | 回环桥 `/status` | 桌面图标实测采样（Vivaldi / Settings） |
+    | --- | --- | --- | --- | --- |
+    | Test A | `pixel:dusk`（像素剧场 · 夕烧） | `EXPRESSIVE` / `-5223840` (`#B04A60`) | `reload_count=2`, `#B04A60` | 底色 `#13353A` / 线条 `#FFD5DA`（`v11_home_pixel_dusk.png`） |
+    | Test B | `telemetry:night`（暗夜波谱） | `CMF` / `-1531334` (`#E8A23A`) | `reload_count=3`, `#E8A23A`（验证 `10s` 手动冷却） | 底色 `#4B2E00` / 线条 `#FFD7A7`（`v11_home_telemetry_cmf.png`） |
+    | Test C | `gallery:twilight / original_twilight_street`（原图基准） | `EXPRESSIVE` / `-7711060` (`#8A56AC`) | `reload_count=4`, `#8A56AC` | 底色 `#223523` / 线条 `#F2D6FF`（`v11_home_twilight_final.png`） |
+- **历史已验收里程碑（M0–M6）**：
   - **阶段 1A（M0–M2，检查点 A）**：共享 GLSL ES 3.00 场景/转场着色器（7 公共库 + 5 场景 + 7 因果转场）、5 套外置主题包 + 3 套状态机 Profile、本地 `.gitignore` 隔离的 9 张 `3040×1904` 真人画师原画、`127.0.0.1:47700` 回环桥与 WebGL2 预览台（`?selftest=1` 24/24 通过）。
-  - **阶段 1B（M3–M4，原生引擎与 CI）**：零 AndroidX 原生 Android GLES3 `WallpaperService` 工程（18 个主源码文件 + 4 组 JVM 单测）、本地仓库外 PKCS12 签名库（`~/.config/y700-live/release.p12`，权限 `600`）、GitHub Actions 签名流水线（`v1.0.1` Run `52682455294` 全绿：`check_public_safety` + `validate_packs` + Python 11/11 + Gradle `test` + `lintDebug` + `assembleRelease` + `apksigner` v2 通过），签名 APK 落盘 `dist/latest.apk`（`2.3 MiB`，`sha256: be0d77a136658bf86b9f6858809a755ef6b2733128280ef592feee50c5154d0e`）。
+  - **阶段 1B（M3–M4，原生引擎与 CI）**：零 AndroidX 原生 Android GLES3 `WallpaperService` 工程与 4 组 JVM 单测、本地仓库外 PKCS12 签名库（`~/.config/y700-live/release.p12`，权限 `600`）、GitHub Actions 签名流水线（`v1.0.1` Run `52682455294` 全绿）。
   - **阶段 1C（M5–M6，真机联调与热修复验）**：
     - 旧静态壁纸轮换器已停用（`y700-ctl wp-switch off` -> `auto_enabled=0`，`00_original_twilight_street.jpg` 及静态池完整保留），已在 `/home/dev/workspace/y700-beautify/TOOLING.md` 硬性红线第 1 条下方追加非破坏性演进注记。
-    - 真机 `local.y700.livetheme` `v1.0.1` 已通过 `y700-ctl apk-install y700-live/dist/latest.apk` 热更新安装并常驻运行；本地 9 张 `3040×1904` 原画 + 5 套包已通过回环桥增量 SHA-256 同步完成（二次点击 0 重复下载，包校验 `OK`）。
     - **60% 停充保护真机实测**：宿主 `y700-diag` 处于 `AC powered: true, status: 4 (BATTERY_STATUS_NOT_CHARGING), level: 59%` 状态下，`GET /status` 实测 `plugged: true, visible: true, target_fps: 60`（10 秒内帧数 `3053 -> 3653`，精确 `60.0 FPS`）；前台打开 `SwitcherActivity` 遮挡桌面后自动切换为 `visible: false, target_fps: 0` 且帧数锁定在 `3895` 零增长。
-    - **Adreno 750 真机 GLSL 精度热修**：首拍 `pixel_rooftop.frag` 暴露高通 Adreno 750 Fragment Shader 默认 `mediump int`（16 位有符号整数）导致 `dCel.x*dCel.x` 与 `ihash()` 溢出产生左侧黄色巨弧；在全部 12 份片元着色器补齐 `precision highp int;` 并构建 `v1.0.1` 覆盖安装后，实拍 `m5_home_pixel_fixed.png` 确认繁星、积云、城市亮灯窗户、铁丝网与 `GL_NEAREST` 8× 锐利像素块全部完美呈现；同步实拍验证 `m5_home_gallery.png`（画廊原画 + 轻量 HUD）与 `m5_home_telemetry.png`（暗夜波谱 + 雷达 + VU 表）。
-    - **物理拔电 `0fps` 静态保电真机实测（已通过）**：物理拔线后 `GET /status` 立即切换为 `plugged: false, visible: true, target_fps: 0`；整分跨度 `05:02:00Z -> 05:03:00Z` 仅在 `:00` 时钟跳变绘制 1 帧（`15655 -> 15656`），分钟内 41 秒静置（`05:03:00Z -> 05:03:41Z`）帧数稳停 `15656`（增量 `0`），实拍 `m5_home_unplugged_eco.png` 显示 `BAT 59% · ECO // STATIC · 0FPS`；拔电手动切画执行短过渡后落定立即回归 `0fps`（35 秒帧数稳停 `15660`，增量 `0`）。
-    - **跨色系联动与 `ztool-reload-ui launcher-icons` 实测结论**：已按机主授权将 `tools/bridge.py` 切换为 `y700-ctl ztool-reload-ui launcher-icons`（去抖 `4.5s`），实测清除 `app_icons.db` 并保持 `Arcticons Material You` 完整生效且支持同色 `same_color` 跳过。结合 `m5_colorblendr_ui.png` 与 `m5_after_theme_set_custom.png`（图标底色由 `#7FA2D1` 变为暗暮紫 `#382B44`）实证：`Y700LiveWallpaperService` 会驱动 `ColorBlendr` 的 Wallpaper colors 实时更新（例如 `#B04A60` / `#8A56AC` / `#F0A948`），但 ZUXOS `.358` 下静态 `theme-set-custom` 会将 `ColorBlendr` 切至自定义色且覆写静态壁纸（因此未在回环桥调用 `theme-set-custom`，并已将动态壁纸恢复为「主屏幕和锁定屏幕」双屏常驻于「暮霞 · 紫橘彩绘都市长街」）。
+    - **Adreno 750 真机 GLSL 精度热修**：全部 12 份片元着色器补齐 `precision highp int;` 消除 Adreno 750 16 位 `mediump int` 溢出，实拍 `m5_home_pixel_fixed.png` 确认 `GL_NEAREST` 8× 锐利像素块完美呈现。
+    - **物理拔电 `0fps` 静态保电真机实测（已通过）**：物理拔线后 `GET /status` 立即切换为 `plugged: false, visible: true, target_fps: 0`；整分跨度 `05:02:00Z -> 05:03:00Z` 仅在 `:00` 时钟跳变绘制 1 帧（`15655 -> 15656`），分钟内 41 秒静置帧数增量为 `0`，实拍 `m5_home_unplugged_eco.png` 显示 `BAT 59% · ECO // STATIC · 0FPS`；拔电手动切画落定后立即回归 `0fps`（35 秒增量 `0`）。
 - **回环桥实时状态**：`bin/y700-live-bridge` 正在 `127.0.0.1:47700` 后台运行：
   - 签名 APK 下载地址：[http://127.0.0.1:47700/apk/latest.apk](http://127.0.0.1:47700/apk/latest.apk)
   - WebGL2 预览台：[http://127.0.0.1:47700/preview/](http://127.0.0.1:47700/preview/)

@@ -3,8 +3,10 @@
 > **开工必读**：接手本项目时，先依次阅读本文件、`handoff.md` 与 `docs/PLAN.md`。默认使用简体中文，结论先行。
 
 ## 1. 当前进度与接续起点（2026-12-29）
-- **已完成并获机主确认通过**：**阶段 1A（M0–M2，检查点 A）**——项目骨架、公开仓安全门禁、5 套外置 JSON 主题包（含本地 `.gitignore` 隔离的 9 张 `3040×1904` 真人画师原画）、3 套状态机 Profile、双端同源 GLSL ES 3.00（7 公共库 + 5 场景 + 7 因果转场）、`127.0.0.1:47700` 回环桥与单元测试，以及 WebGL2 可交互预览台（`http://127.0.0.1:47700/preview/`，`?selftest=1` 24/24 通过）。
-- **下一步直接接力**：收到机主「继续」后，直接推进 **M3（Android 原生 `WallpaperService` 工程与 JVM 单测）→ M4（公开仓 `dunix0g/y700-live-theme` + GitHub Actions 签名构建）→ M5（上机停静态轮换 + 图标刷新联动验收）→ M6（交付归档）**。
+- **已完成并通过验证**：
+  - **阶段 1A（M0–M2，检查点 A）**：项目骨架、公开仓安全门禁、5 套外置 JSON 主题包（含本地 `.gitignore` 隔离的 9 张 `3040×1904` 真人画师原画）、3 套状态机 Profile、双端同源 GLSL ES 3.00（7 公共库 + 5 场景 + 7 因果转场）、`127.0.0.1:47700` 回环桥与单元测试，以及 WebGL2 可交互预览台（`http://127.0.0.1:47700/preview/`，`?selftest=1` 24/24 通过）。
+  - **阶段 1B（M3–M4，签名 APK 就绪）**：Android 原生零 AndroidX `WallpaperService` 工程与 4 组 JVM 单测、公开仓 `dunix0g/y700-live-theme` 与 GitHub Actions 全绿签名构建（Run `52673609868`：`test` + `lintDebug` + `assembleRelease` + `apksigner` v2 通过），签名 APK 已落盘 `dist/latest.apk` 并通过 `http://127.0.0.1:47700/apk/latest.apk` 提供下载。
+- **下一步直接接力**：待机主安装 `http://127.0.0.1:47700/apk/latest.apk` 并首次激活系统动态壁纸后，立即推进 **M5（`y700-ctl wp-switch off` + `TOOLING.md` 非破坏性注记 + 同步 9 张原画 + 60% 停充 `60fps` / 拔电 `0fps` / 图标重着色实机实拍验收）→ M6（交付归档）**。
 
 ## 2. 已获机主明确确认的架构决策（新会话沿用，无需重复确认）
 1. **公开仓库与 CI 构建**：新建 **GitHub 公开仓库 `dunix0g/y700-live-theme`**（MIT 许可证，容器内 `gh` 已登录账号 `dunix0g`，具备 `repo` 与 `workflow` 权限），采用 GitHub Actions 构建签名 Release APK。

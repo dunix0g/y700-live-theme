@@ -1,13 +1,17 @@
 # Y700 Live Theme 交接与进度手册
 
-> **最后更新**：2026-12-29（检查点 A 验收通过，工作区已切换至 `/home/dev/workspace/y700-live/` 独立接续）
+> **最后更新**：2026-12-29（M3 Android 原生引擎 + M4 公开仓与 GitHub Actions 签名构建已全绿通过，`dist/latest.apk` 已通过 `127.0.0.1:47700` 就绪，待机主平板安装并首次激活后进入 M5–M6 验收）
 
 ## 1. 当前开发起点
 
-- **仓库目录**：`/home/dev/workspace/y700-live/`（本地 `git init -b main`，当前尚未提交、尚未建远端仓库、尚未推送）。
-- **已完成并获机主审阅通过**：**阶段 1A（M0–M2，检查点 A）**——全部共享 GLSL ES 3.00 场景/转场着色器、5 套主题包 + 3 套状态机 Profile、本地 9 张画师原画池、`127.0.0.1:47700` 容器回环桥与 WebGL2 可交互预览台均已验收通过。
-- **回环桥实时状态**：`bin/y700-live-bridge` 已在 `127.0.0.1:47700` 后台运行，平板 Chrome 可随时打开 [http://127.0.0.1:47700/preview/](http://127.0.0.1:47700/preview/) 体验。
-- **下一步任务**：从 **M3（Android 原生引擎）** 接力推进至 **M6（真机验收交付）**，详细设计见 [docs/PLAN.md](docs/PLAN.md)。
+- **仓库目录**：`/home/dev/workspace/y700-live/`（已关联 GitHub 公开仓 `https://github.com/dunix0g/y700-live-theme`，`main` 分支已推送并通过 Actions CI）。
+- **已完成阶段**：
+  - **阶段 1A（M0–M2，检查点 A）**：共享 GLSL ES 3.00 场景/转场着色器、5 套主题包 + 3 套状态机 Profile、本地 9 张画师原画池、`127.0.0.1:47700` 回环桥与 WebGL2 预览台均已通过验收。
+  - **阶段 1B（M3–M4，签名 APK 构建交付）**：零 AndroidX 原生 Android GLES3 动态壁纸引擎（`android/` 18 个主源码文件 + 4 组 JVM 单测）、`.github/workflows/android.yml`、本地 PKCS12 签名库（`~/.config/y700-live/release.p12`，未入库）及 GitHub Actions Run `52673609868` 全部通过（Python 三门禁 + `gradle -p android test lintDebug` + `assembleRelease` + `apksigner verify` v2 通过），签名包已下载落盘至 `dist/latest.apk`（`2.3 MiB`，`sha256: ee9bb37e21fa88402113b1c71261c754100c9bc707a608d127dfc3e0d431f87e`）。
+- **回环桥实时状态**：`bin/y700-live-bridge` 正在 `127.0.0.1:47700` 后台运行：
+  - 签名 APK 下载地址：[http://127.0.0.1:47700/apk/latest.apk](http://127.0.0.1:47700/apk/latest.apk)（实测 `HTTP 200`，`2369325` 字节）
+  - WebGL2 预览台：[http://127.0.0.1:47700/preview/](http://127.0.0.1:47700/preview/)
+- **下一步任务（M5 → M6）**：待机主在平板打开 `http://127.0.0.1:47700/apk/latest.apk` 安装并在 App 内点击「设为动态壁纸」确认激活后，执行 `y700-ctl wp-switch off`、`TOOLING.md` 演进注记、画师包同步与 60% 停充 / 拔电 `0fps` / 图标重着色实机验收，详见 [docs/PLAN.md](docs/PLAN.md)。
 
 ---
 

@@ -251,32 +251,37 @@ class RealRepoPacksIndexTest(unittest.TestCase):
 
                 gallery = data["packs"][0]
                 self.assertEqual(gallery["id"], "gallery")
-                self.assertEqual(gallery["source"], "packs-private")
-
-                artworks = []
-                for variant in gallery["pack"]["variants"].values():
-                    artworks.extend(variant.get("artworks", []))
-                self.assertEqual(len(artworks), 9)
-
                 file_paths = {f["path"]: f for f in gallery["files"]}
                 self.assertIn("pack.json", file_paths)
-                for art in artworks:
-                    rel = art["file"]
-                    self.assertIn(rel, file_paths)
-                    self.assertEqual(len(file_paths[rel]["sha256"]), 64)
-                    self.assertGreater(file_paths[rel]["size"], 0)
+
+                has_private_gallery = (REPO_ROOT / "packs-private" / "gallery" / "pack.json").is_file()
+                if has_private_gallery:
+                    self.assertEqual(gallery["source"], "packs-private")
+                    artworks = []
+                    for variant in gallery["pack"]["variants"].values():
+                        artworks.extend(variant.get("artworks", []))
+                    self.assertEqual(len(artworks), 9)
+
+                    for art in artworks:
+                        rel = art["file"]
+                        self.assertIn(rel, file_paths)
+                        self.assertEqual(len(file_paths[rel]["sha256"]), 64)
+                        self.assertGreater(file_paths[rel]["size"], 0)
+                else:
+                    self.assertEqual(gallery["source"], "packs")
 
                 profile_ids = [p["id"] for p in data["profiles"]]
                 self.assertEqual(profile_ids, ["default", "gallery_daynight", "pixel_cycle"])
 
-                # Fetch one private gallery artwork over loopback
-                conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
-                conn.request("GET", "/packs/gallery/art/00_original_twilight_street.jpg")
-                resp = conn.getresponse()
-                art_bytes = resp.read()
-                conn.close()
-                self.assertEqual(resp.status, 200)
-                self.assertEqual(len(art_bytes), file_paths["art/00_original_twilight_street.jpg"]["size"])
+                if has_private_gallery:
+                    # Fetch one private gallery artwork over loopback
+                    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+                    conn.request("GET", "/packs/gallery/art/00_original_twilight_street.jpg")
+                    resp = conn.getresponse()
+                    art_bytes = resp.read()
+                    conn.close()
+                    self.assertEqual(resp.status, 200)
+                    self.assertEqual(len(art_bytes), file_paths["art/00_original_twilight_street.jpg"]["size"])
             finally:
                 server.shutdown()
                 server.server_close()

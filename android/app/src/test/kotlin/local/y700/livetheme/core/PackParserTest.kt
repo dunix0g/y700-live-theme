@@ -303,4 +303,46 @@ class PackParserTest {
             }
         }
     }
+
+    @Test
+    fun monetPaletteDeriverProducesDistinctOpaquePalettesForCmfAndExpressive() {
+        val cmf = MonetPaletteDeriver.derive(
+            monet = MonetProfile(
+                seed = "#E8A23A",
+                style = "CMF",
+                accentSaturation = 115,
+                backgroundSaturation = 18,
+                backgroundLightness = 90,
+            ),
+            colors = MonetColors("#E8A23A", "#8D99AE", "#F5B841", darkTheme = true, darkText = false),
+        )
+        val expressive = MonetPaletteDeriver.derive(
+            monet = MonetProfile(
+                seed = "#8A56AC",
+                style = "EXPRESSIVE",
+                accentSaturation = 115,
+                backgroundSaturation = 92,
+                backgroundLightness = 100,
+            ),
+            colors = MonetColors("#8A56AC", "#F59E0B", "#3B1D5E", darkTheme = true, darkText = false),
+        )
+        val light = MonetPaletteDeriver.derive(
+            monet = MonetProfile(seed = "#4A90D9", style = "TONAL_SPOT"),
+            colors = MonetColors("#4A90D9", "#7BD0FF", "#F5F5F5", darkTheme = false, darkText = true),
+        )
+
+        for (p in listOf(cmf, expressive, light)) {
+            assertEquals(0xFF, p.seedArgb ushr 24)
+            assertEquals(0xFF, p.primaryArgb ushr 24)
+            assertEquals(0xFF, p.secondaryArgb ushr 24)
+            assertEquals(0xFF, p.tertiaryArgb ushr 24)
+            assertEquals(0xFF, p.surfaceArgb ushr 24)
+            assertEquals(0xFF, p.iconBgArgb ushr 24)
+            assertEquals(0xFF, p.iconStrokeArgb ushr 24)
+        }
+        assertEquals(0xFFE8A23A.toInt(), cmf.seedArgb)
+        assertTrue(cmf.iconBgArgb != expressive.iconBgArgb)
+        assertTrue(cmf.primaryArgb != expressive.primaryArgb)
+        assertTrue(light.surfaceArgb != cmf.surfaceArgb)
+    }
 }

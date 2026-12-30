@@ -1,5 +1,6 @@
 package local.y700.livetheme.core
 
+import org.json.JSONObject
 import java.io.File
 
 data class GradeConfig(
@@ -43,11 +44,46 @@ data class MonetColors(
     val darkText: Boolean
 )
 
+data class MonetProfile(
+    val seed: String,
+    val style: String = "TONAL_SPOT",
+    val accentSaturation: Int = 110,
+    val backgroundSaturation: Int = 90,
+    val backgroundLightness: Int = 100,
+    val pitchBlack: Boolean = false,
+    val accurateShades: Boolean = true
+) {
+    fun toColorBlendrConfigJson(): String = JSONObject().apply {
+        put("seedColor", seed.uppercase())
+        put("monetStyle", style.uppercase())
+        put("accentSaturation", accentSaturation.coerceIn(0, 200))
+        put("backgroundSaturation", backgroundSaturation.coerceIn(0, 200))
+        put("backgroundLightness", backgroundLightness.coerceIn(0, 200))
+        put("pitchBlack", pitchBlack)
+        put("accurateShades", accurateShades)
+    }.toString()
+
+    fun toBridgeEventJson(): JSONObject = JSONObject().apply {
+        put("seed", seed.uppercase())
+        put("style", style.uppercase())
+        put("accent_saturation", accentSaturation.coerceIn(0, 200))
+        put("background_saturation", backgroundSaturation.coerceIn(0, 200))
+        put("background_lightness", backgroundLightness.coerceIn(0, 200))
+    }
+
+    companion object {
+        val VALID_STYLES = setOf(
+            "TONAL_SPOT", "VIBRANT", "EXPRESSIVE", "RAINBOW", "FRUIT_SALAD",
+            "SPRITZ", "MONOCHROMATIC", "FIDELITY", "CONTENT", "CMF"
+        )
+    }
+}
+
 data class OverlayConfig(
     val enabled: Boolean = true,
     val style: String = "minimal",
     val anchor: String = "bottom-left",
-    val items: List<String> = listOf("time", "date", "battery", "tag")
+    val items: List<String> = listOf("time", "battery", "tag")
 )
 
 data class ArtworkEntry(
@@ -57,7 +93,8 @@ data class ArtworkEntry(
     val slot: String = "",
     val focus: Pair<Float, Float>,
     val grade: GradeConfig?,
-    val colors: MonetColors
+    val colors: MonetColors,
+    val monet: MonetProfile? = null
 )
 
 data class SceneParams(
@@ -97,6 +134,7 @@ data class ThemeVariant(
     val focus: Pair<Float, Float>,
     val osc: OscConfig?,
     val colors: MonetColors,
+    val monet: MonetProfile = MonetProfile(seed = colors.primary),
     val overlay: OverlayConfig,
     val artworks: List<ArtworkEntry>
 ) {
@@ -115,6 +153,7 @@ data class ThemeVariant(
             focus == other.focus &&
             osc == other.osc &&
             colors == other.colors &&
+            monet == other.monet &&
             overlay == other.overlay &&
             artworks == other.artworks
     }
@@ -132,6 +171,7 @@ data class ThemeVariant(
         result = 31 * result + focus.hashCode()
         result = 31 * result + (osc?.hashCode() ?: 0)
         result = 31 * result + colors.hashCode()
+        result = 31 * result + monet.hashCode()
         result = 31 * result + overlay.hashCode()
         result = 31 * result + artworks.hashCode()
         return result
@@ -173,6 +213,7 @@ data class ResolvedEndpoint(
     val grade: GradeConfig,
     val params: SceneParams,
     val colors: MonetColors,
+    val monet: MonetProfile = MonetProfile(seed = colors.primary),
     val osc: OscConfig?,
     val extra: FloatArray,
     val paletteFlat: FloatArray?,
@@ -211,6 +252,7 @@ data class ResolvedEndpoint(
             grade == other.grade &&
             params == other.params &&
             colors == other.colors &&
+            monet == other.monet &&
             osc == other.osc &&
             extra.contentEquals(other.extra) &&
             (paletteFlat?.contentEquals(other.paletteFlat) ?: (other.paletteFlat == null)) &&
@@ -235,6 +277,7 @@ data class ResolvedEndpoint(
         result = 31 * result + grade.hashCode()
         result = 31 * result + params.hashCode()
         result = 31 * result + colors.hashCode()
+        result = 31 * result + monet.hashCode()
         result = 31 * result + (osc?.hashCode() ?: 0)
         result = 31 * result + extra.contentHashCode()
         result = 31 * result + (paletteFlat?.contentHashCode() ?: 0)

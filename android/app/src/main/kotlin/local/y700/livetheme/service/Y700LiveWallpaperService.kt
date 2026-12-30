@@ -65,13 +65,16 @@ class Y700LiveWallpaperService : WallpaperService() {
                     }
                 }
                 if (!isPreview) {
+                    ColorBlendrBroadcaster.dispatch(appContext, endpoint.monet)
                     val profile = currentProfile()
                     if (profile.iconRefresh) {
                         BridgeClient.postTransitionDoneAsync(
                             packId = endpoint.packId,
                             variantId = endpoint.variantId,
-                            primaryHex = endpoint.colors.primary,
+                            primaryHex = endpoint.monet.seed,
                             manual = manual,
+                            darkTheme = endpoint.colors.darkTheme,
+                            monetJson = endpoint.monet.toBridgeEventJson(),
                             baseUrl = profile.bridgeUrl,
                         )
                     }
@@ -205,6 +208,10 @@ class Y700LiveWallpaperService : WallpaperService() {
 
             stateStore.addListener(stateListener)
 
+            if (!isPreview) {
+                ColorBlendrBroadcaster.dispatch(appContext, activeEndpoint.monet)
+            }
+
             maybeTriggerInitialBridgeSync()
         }
 
@@ -227,7 +234,8 @@ class Y700LiveWallpaperService : WallpaperService() {
 
         override fun onComputeColors(): WallpaperColors {
             val c = activeEndpoint.colors
-            val primary = Color.valueOf(PackParser.hexToArgbInt(c.primary, 0xFF1A1E26.toInt()))
+            val primaryHex = activeEndpoint.monet.seed.ifBlank { c.primary }
+            val primary = Color.valueOf(PackParser.hexToArgbInt(primaryHex, 0xFF1A1E26.toInt()))
             val secondary = Color.valueOf(PackParser.hexToArgbInt(c.secondary, 0xFF8D99AE.toInt()))
             val tertiary = Color.valueOf(PackParser.hexToArgbInt(c.tertiary, 0xFFE8A23A.toInt()))
 

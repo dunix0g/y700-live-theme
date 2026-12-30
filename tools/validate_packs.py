@@ -21,6 +21,18 @@ BUILTIN_TRANSITIONS = {
     "light_ripple",
     "crossfade",
 }
+VALID_MONET_STYLES = {
+    "TONAL_SPOT",
+    "VIBRANT",
+    "EXPRESSIVE",
+    "RAINBOW",
+    "FRUIT_SALAD",
+    "SPRITZ",
+    "MONOCHROMATIC",
+    "FIDELITY",
+    "CONTENT",
+    "CMF",
+}
 
 
 def _check_hex(val: object, ctx: str, errors: list[str]) -> None:
@@ -46,6 +58,24 @@ def _check_colors(obj: object, ctx: str, errors: list[str]) -> None:
     for key in ("dark_theme", "dark_text"):
         if not isinstance(obj.get(key), bool):
             errors.append(f"{ctx}.colors.{key}: must be boolean")
+
+
+def _check_monet(obj: object, ctx: str, errors: list[str]) -> None:
+    if not isinstance(obj, dict):
+        errors.append(f"{ctx}.monet: must be an object")
+        return
+    _check_hex(obj.get("seed"), f"{ctx}.monet.seed", errors)
+    style = obj.get("style", "TONAL_SPOT")
+    if not isinstance(style, str) or style.upper() not in VALID_MONET_STYLES:
+        errors.append(f"{ctx}.monet.style: unsupported style {style!r}")
+    for key in ("accent_saturation", "background_saturation", "background_lightness"):
+        if key in obj:
+            val = obj[key]
+            if isinstance(val, bool) or not isinstance(val, int) or not (0 <= val <= 200):
+                errors.append(f"{ctx}.monet.{key}: must be integer in 0..200, got {val!r}")
+    for key in ("pitch_black", "accurate_shades"):
+        if key in obj and not isinstance(obj[key], bool):
+            errors.append(f"{ctx}.monet.{key}: must be boolean")
 
 
 def validate_pack_file(pack_path: Path, shaders_root: Path | None = None) -> list[str]:
@@ -111,6 +141,8 @@ def validate_pack_file(pack_path: Path, shaders_root: Path | None = None) -> lis
 
         _check_focus(var.get("focus"), ctx, errors)
         _check_colors(var.get("colors"), ctx, errors)
+        if "monet" in var and var["monet"] is not None:
+            _check_monet(var["monet"], ctx, errors)
 
         if "osc" in var:
             osc = var["osc"]
@@ -143,6 +175,8 @@ def validate_pack_file(pack_path: Path, shaders_root: Path | None = None) -> lis
                         errors.append(f"{actx}: artwork file not found: {art_path}")
                 _check_focus(art.get("focus"), actx, errors)
                 _check_colors(art.get("colors"), actx, errors)
+                if "monet" in art and art["monet"] is not None:
+                    _check_monet(art["monet"], actx, errors)
 
     return errors
 

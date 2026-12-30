@@ -201,8 +201,9 @@ class IconReloadCoordinator:
         clock: Callable[[], float] = time.monotonic,
         ctl_runner: Callable[[list[str], float], Any] | None = None,
         debounce_sec: float = 4.5,
-        manual_cooldown_sec: float = 120.0,
-        auto_cooldown_sec: float = 600.0,
+        manual_cooldown_sec: float = 10.0,
+        auto_cooldown_sec: float = 300.0,
+        focus_retry_sec: float = 10.0,
         logger: Callable[[str], None] | None = None,
     ) -> None:
         self._clock = clock
@@ -210,19 +211,23 @@ class IconReloadCoordinator:
         self._debounce_sec = float(debounce_sec)
         self._manual_cooldown_sec = float(manual_cooldown_sec)
         self._auto_cooldown_sec = float(auto_cooldown_sec)
+        self._focus_retry_sec = float(focus_retry_sec)
         self._log = logger or (lambda _msg: None)
 
         self._lock = threading.Lock()
         self._exec_lock = threading.Lock()
         self._timer: threading.Timer | None = None
+        self._retry_timer: threading.Timer | None = None
         self._debounce_seq = 0
         self._closed = False
 
         self._last_reloaded_color: str | None = None
+        self._last_dark_theme: bool | None = None
         self._last_reload_at: float | None = None
         self._last_event_color: str | None = None
         self._pending_reload = False
         self._pending_color: str | None = None
+        self._pending_dark_theme: bool | None = None
         self._pending_manual = False
         self._last_reason = "idle"
         self._reload_count = 0
@@ -243,9 +248,33 @@ class IconReloadCoordinator:
                 "last_keyguard_showing": self._last_keyguard_showing,
             }
 
+    def _schedule_retry_locked(self, delay_sec: float) -> None:
+        if self._retry_timer is not None:
+            self._retry_timer.cancel()
+            self._retry_timer = None
+        if self._closed:
+            return
+        timer = threading.Timer(max(float(delay_sec), 0.05), self._on_retry_fire)
+        timer.daemon = True
+        self._retry_timer = timer
+        timer.start()
+
+    def _on_retry_fire(self) -> None:
+        with self._lock:
+            self._retry_timer = None
+            if self._closed or not self._pending_reload or not self._pending_color:
+                return
+            pending_color = self._pending_color
+            pending_manual = self._pending_manual
+            pending_dark = self._pending_dark_theme
+        self._evaluate_reload(primary=pending_color, manual=pending_manual, dark_theme=pending_dark)
+
     def on_transition_done(self, event: dict[str, Any]) -> dict[str, Any]:
-        primary = normalize_hex_color(event.get("primary"))
+        monet = event.get("monet") if isinstance(event.get("monet"), dict) else {}
+        primary = normalize_hex_color(monet.get("seed") or event.get("primary"))
         manual = bool(event.get("manual", False))
+        dark_raw = event.get("dark_theme")
+        dark_theme = dark_raw if isinstance(dark_raw, bool) else None
 
         with self._lock:
             if self._closed:
@@ -258,6 +287,9 @@ class IconReloadCoordinator:
             if self._timer is not None:
                 self._timer.cancel()
                 self._timer = None
+            if self._retry_timer is not None:
+                self._retry_timer.cancel()
+                self._retry_timer = None
             self._debounce_seq += 1
             seq = self._debounce_seq
             self._last_reason = "debouncing"
@@ -266,7 +298,7 @@ class IconReloadCoordinator:
                 timer = threading.Timer(
                     self._debounce_sec,
                     self._on_debounce_fire,
-                    args=(seq, primary, manual),
+                    args=(seq, primary, manual, dark_theme),
                 )
                 timer.daemon = True
                 self._timer = timer
@@ -274,15 +306,15 @@ class IconReloadCoordinator:
                 return self._state_unlocked()
 
         # Immediate path when debounce_sec <= 0
-        self._evaluate_reload(primary=primary, manual=manual)
+        self._evaluate_reload(primary=primary, manual=manual, dark_theme=dark_theme)
         return self.get_state()
 
-    def _on_debounce_fire(self, seq: int, primary: str, manual: bool) -> None:
+    def _on_debounce_fire(self, seq: int, primary: str, manual: bool, dark_theme: bool | None) -> None:
         with self._lock:
             if self._closed or seq != self._debounce_seq:
                 return
             self._timer = None
-        self._evaluate_reload(primary=primary, manual=manual)
+        self._evaluate_reload(primary=primary, manual=manual, dark_theme=dark_theme)
 
     def on_status_update(self, status_payload: dict[str, Any]) -> dict[str, Any]:
         visible = status_payload.get("visible") is True
@@ -292,10 +324,14 @@ class IconReloadCoordinator:
         with self._lock:
             if self._closed or not self._pending_reload or not self._pending_color:
                 return self._state_unlocked()
+            if self._retry_timer is not None:
+                self._retry_timer.cancel()
+                self._retry_timer = None
             pending_color = self._pending_color
             pending_manual = self._pending_manual
+            pending_dark = self._pending_dark_theme
 
-        self._evaluate_reload(primary=pending_color, manual=pending_manual)
+        self._evaluate_reload(primary=pending_color, manual=pending_manual, dark_theme=pending_dark)
         return self.get_state()
 
     def shutdown(self) -> None:
@@ -304,6 +340,9 @@ class IconReloadCoordinator:
             if self._timer is not None:
                 self._timer.cancel()
                 self._timer = None
+            if self._retry_timer is not None:
+                self._retry_timer.cancel()
+                self._retry_timer = None
 
     def _state_unlocked(self) -> dict[str, Any]:
         return {
@@ -318,30 +357,40 @@ class IconReloadCoordinator:
             "last_keyguard_showing": self._last_keyguard_showing,
         }
 
-    def _evaluate_reload(self, *, primary: str, manual: bool) -> None:
+    def _evaluate_reload(self, *, primary: str, manual: bool, dark_theme: bool | None = None) -> None:
         with self._exec_lock:
             now = float(self._clock())
             with self._lock:
                 if self._closed:
                     return
-                if self._last_reloaded_color == primary:
+                if self._last_reloaded_color == primary and (
+                    dark_theme is None
+                    or self._last_dark_theme is None
+                    or dark_theme == self._last_dark_theme
+                ):
                     self._last_reason = "same_color"
                     if self._pending_color == primary:
                         self._pending_reload = False
                         self._pending_color = None
+                        self._pending_dark_theme = None
                     self._log(f"reload skipped reason=same_color color={primary}")
                     return
 
                 cooldown = self._manual_cooldown_sec if manual else self._auto_cooldown_sec
                 if self._last_reload_at is not None and (now - self._last_reload_at) < cooldown:
+                    remain = cooldown - (now - self._last_reload_at)
                     self._pending_reload = True
                     self._pending_color = primary
+                    self._pending_dark_theme = dark_theme
                     self._pending_manual = manual
                     self._last_reason = "cooldown"
-                    self._log(f"reload skipped reason=cooldown color={primary} manual={manual}")
+                    self._schedule_retry_locked(remain)
+                    self._log(
+                        f"reload queued reason=cooldown remain={remain:.1f}s color={primary} manual={manual}"
+                    )
                     return
 
-            # Foreground game / keyguard protection
+            # Strict fail-closed foreground game / keyguard protection
             try:
                 focus_res = _coerce_ctl_result(
                     self._ctl_runner(list(CMD_APP_FOCUS), APP_FOCUS_TIMEOUT_SEC)
@@ -350,8 +399,10 @@ class IconReloadCoordinator:
                 with self._lock:
                     self._pending_reload = True
                     self._pending_color = primary
+                    self._pending_dark_theme = dark_theme
                     self._pending_manual = manual
                     self._last_reason = "deferred_foreground"
+                    self._schedule_retry_locked(self._focus_retry_sec)
                 self._log(f"reload deferred app-focus error={type(exc).__name__}")
                 return
 
@@ -366,12 +417,24 @@ class IconReloadCoordinator:
                     self._last_focus_pkg = focus_pkg
                     self._pending_reload = True
                     self._pending_color = primary
+                    self._pending_dark_theme = dark_theme
                     self._pending_manual = manual
                     self._last_reason = "deferred_foreground"
+                    self._schedule_retry_locked(self._focus_retry_sec)
                 self._log(
                     f"reload deferred reason=deferred_foreground keyguard={keyguard} focus_pkg={focus_pkg}"
                 )
                 return
+
+            # Optional host DayNight sync probe (silently ignored if host lacks ui-night whitelist)
+            if isinstance(dark_theme, bool):
+                try:
+                    self._ctl_runner(
+                        [CTL_BIN, "ui-night", "yes" if dark_theme else "no"],
+                        5.0,
+                    )
+                except Exception:
+                    pass
 
             # All checks passed: invoke fixed argument list (never interpolate external input)
             try:
@@ -384,6 +447,7 @@ class IconReloadCoordinator:
                     self._last_focus_pkg = focus_pkg
                     self._pending_reload = True
                     self._pending_color = primary
+                    self._pending_dark_theme = dark_theme
                     self._pending_manual = manual
                     self._last_reason = "reload_failed"
                 self._log(f"reload failed error={type(exc).__name__}")
@@ -395,9 +459,11 @@ class IconReloadCoordinator:
                 self._last_focus_pkg = focus_pkg
                 if reload_res.returncode == 0:
                     self._last_reloaded_color = primary
+                    self._last_dark_theme = dark_theme
                     self._last_reload_at = finished_at
                     self._pending_reload = False
                     self._pending_color = None
+                    self._pending_dark_theme = None
                     self._pending_manual = False
                     self._last_reason = "reloaded"
                     self._reload_count += 1
@@ -405,6 +471,7 @@ class IconReloadCoordinator:
                 else:
                     self._pending_reload = True
                     self._pending_color = primary
+                    self._pending_dark_theme = dark_theme
                     self._pending_manual = manual
                     self._last_reason = "reload_failed"
                     self._log(f"reload failed rc={reload_res.returncode} color={primary}")

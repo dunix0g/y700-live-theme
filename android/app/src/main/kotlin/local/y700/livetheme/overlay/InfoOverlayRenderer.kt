@@ -407,7 +407,7 @@ class InfoOverlayRenderer {
         private const val SAFE_MARGIN_TOP_FRAC = 0.056f
         private const val SAFE_MARGIN_BOTTOM_FRAC = 0.082f
 
-        private val DEFAULT_ITEMS = listOf("time", "date", "battery", "tag")
+        private val DEFAULT_ITEMS = listOf("time", "battery", "tag")
         private val DAY_NAMES = arrayOf("SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT")
         private val MONTH_NAMES = arrayOf(
             "JAN", "FEB", "MAR", "APR", "MAY", "JUN",

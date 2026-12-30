@@ -188,6 +188,8 @@ object BridgeClient {
         variantId: String,
         primaryHex: String,
         manual: Boolean,
+        darkTheme: Boolean? = null,
+        monetJson: JSONObject? = null,
         baseUrl: String = DEFAULT_BASE_URL,
         onResult: ((Boolean) -> Unit)? = null
     ) {
@@ -200,6 +202,12 @@ object BridgeClient {
                     put("variant", variantId)
                     put("primary", primaryHex)
                     put("manual", manual)
+                    if (darkTheme != null) {
+                        put("dark_theme", darkTheme)
+                    }
+                    if (monetJson != null) {
+                        put("monet", monetJson)
+                    }
                     put("ts", System.currentTimeMillis() / 1000L)
                 }
                 httpPostJson("$cleanBase/events", payload)

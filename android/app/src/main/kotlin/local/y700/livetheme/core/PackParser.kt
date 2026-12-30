@@ -113,6 +113,11 @@ object PackParser {
         }
 
         val colors = parseColors(obj.optJSONObject("colors"), ctx)
+        val monet = if (obj.has("monet") && !obj.isNull("monet")) {
+            parseMonet(obj.optJSONObject("monet"), colors, ctx)
+        } else {
+            MonetProfile(seed = colors.primary)
+        }
         val focus = parseFocus(obj.optJSONArray("focus"), ctx)
         val params = parseSceneParams(obj.optJSONObject("params"), colors, ctx)
         val extra = parseExtra(obj.optJSONArray("extra"))
@@ -148,6 +153,7 @@ object PackParser {
             focus = focus,
             osc = osc,
             colors = colors,
+            monet = monet,
             overlay = overlay,
             artworks = artworks
         )
@@ -207,6 +213,35 @@ object PackParser {
             tertiary = tertiary,
             darkTheme = darkTheme,
             darkText = darkText
+        )
+    }
+
+    private fun parseMonet(obj: JSONObject?, fallbackColors: MonetColors, ctx: String): MonetProfile {
+        if (obj == null) {
+            throw IllegalArgumentException("$ctx.monet: must be an object")
+        }
+        val seed = if (obj.has("seed") && !obj.isNull("seed")) {
+            requireValidHex(obj.opt("seed"), "$ctx.monet.seed")
+        } else {
+            fallbackColors.primary
+        }
+        val rawStyle = obj.optString("style", "TONAL_SPOT").trim().uppercase()
+        if (rawStyle !in MonetProfile.VALID_STYLES) {
+            throw IllegalArgumentException("$ctx.monet.style: unsupported style '$rawStyle'")
+        }
+        val accentSat = optBoundedInt(obj, "accent_saturation", 110, 0, 200, "$ctx.monet.accent_saturation")
+        val bgSat = optBoundedInt(obj, "background_saturation", 90, 0, 200, "$ctx.monet.background_saturation")
+        val bgLight = optBoundedInt(obj, "background_lightness", 100, 0, 200, "$ctx.monet.background_lightness")
+        val pitchBlack = optStrictBoolean(obj, "pitch_black", false, "$ctx.monet.pitch_black")
+        val accurateShades = optStrictBoolean(obj, "accurate_shades", true, "$ctx.monet.accurate_shades")
+        return MonetProfile(
+            seed = seed,
+            style = rawStyle,
+            accentSaturation = accentSat,
+            backgroundSaturation = bgSat,
+            backgroundLightness = bgLight,
+            pitchBlack = pitchBlack,
+            accurateShades = accurateShades
         )
     }
 
@@ -292,7 +327,7 @@ object PackParser {
             }
             list
         } else {
-            listOf("time", "date", "battery", "tag")
+            listOf("time", "battery", "tag")
         }
         return OverlayConfig(enabled = enabled, style = style, anchor = anchor, items = items)
     }
@@ -313,6 +348,11 @@ object PackParser {
             null
         }
         val colors = parseColors(obj.optJSONObject("colors"), ctx)
+        val monet = if (obj.has("monet") && !obj.isNull("monet")) {
+            parseMonet(obj.optJSONObject("monet"), colors, ctx)
+        } else {
+            null
+        }
         return ArtworkEntry(
             id = id,
             title = title,
@@ -320,7 +360,8 @@ object PackParser {
             slot = slot,
             focus = focus,
             grade = grade,
-            colors = colors
+            colors = colors,
+            monet = monet
         )
     }
 
@@ -469,6 +510,11 @@ object PackParser {
         val baseGrade = artwork?.grade ?: variant.grade
         val effectiveGrade = if (gradeOverride.isIdentity) baseGrade else gradeOverride.applyTo(baseGrade)
         val colors = artwork?.colors ?: variant.colors
+        val monet = artwork?.monet ?: if (artwork != null) {
+            variant.monet.copy(seed = artwork.colors.primary)
+        } else {
+            variant.monet
+        }
         val isNearest = variant.scene == "pixel_rooftop" || variant.sampling == "nearest"
         val artworkRelFile = artwork?.file?.takeIf { it.isNotBlank() }
 
@@ -490,6 +536,7 @@ object PackParser {
             grade = effectiveGrade,
             params = variant.params,
             colors = colors,
+            monet = monet,
             osc = variant.osc,
             extra = variant.extra.copyOf(),
             paletteFlat = variant.paletteFlat?.copyOf(),
@@ -552,5 +599,20 @@ object PackParser {
             if (d.isFinite()) return d.toFloat()
         }
         return default
+    }
+
+    private fun optBoundedInt(obj: JSONObject, key: String, default: Int, minVal: Int, maxVal: Int, ctx: String): Int {
+        if (!obj.has(key) || obj.isNull(key)) return default
+        val raw = obj.opt(key)
+        if (raw is Int && raw in minVal..maxVal) return raw
+        if (raw is Long && raw in minVal.toLong()..maxVal.toLong()) return raw.toInt()
+        throw IllegalArgumentException("$ctx: must be integer in $minVal..$maxVal, got $raw")
+    }
+
+    private fun optStrictBoolean(obj: JSONObject, key: String, default: Boolean, ctx: String): Boolean {
+        if (!obj.has(key) || obj.isNull(key)) return default
+        val raw = obj.opt(key)
+        if (raw is Boolean) return raw
+        throw IllegalArgumentException("$ctx: must be boolean, got $raw")
     }
 }

@@ -20,7 +20,8 @@
       "grade": { "saturation": 1.0, "exposure": 0.0, "temperature": -0.02, "contrast": 1.04, "vignette": 0.14 },
       "focus": [0.68, 0.44],
       "colors": { "primary": "#F59E0B", "secondary": "#2E3540", "tertiary": "#8A95A5", "dark_theme": true, "dark_text": false },
-      "overlay": { "enabled": true, "style": "telemetry", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "monet": { "seed": "#F59E0B", "style": "CMF", "accent_saturation": 140, "background_saturation": 12, "background_lightness": 98, "pitch_black": false, "accurate_shades": true },
+      "overlay": { "enabled": true, "style": "telemetry", "anchor": "bottom-left", "items": ["time", "battery", "tag"] },
       "motion": { "plugged": ["amber_pulse", "reticle_tick"] }
     },
     "day": {
@@ -37,7 +38,8 @@
       "grade": { "saturation": 1.0, "exposure": 0.0, "temperature": -0.02, "contrast": 1.02, "vignette": 0.06 },
       "focus": [0.68, 0.44],
       "colors": { "primary": "#D97706", "secondary": "#CBD0D8", "tertiary": "#262B33", "dark_theme": false, "dark_text": true },
-      "overlay": { "enabled": true, "style": "telemetry", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "monet": { "seed": "#D97706", "style": "CMF", "accent_saturation": 132, "background_saturation": 14, "background_lightness": 100, "pitch_black": false, "accurate_shades": true },
+      "overlay": { "enabled": true, "style": "telemetry", "anchor": "bottom-left", "items": ["time", "battery", "tag"] },
       "motion": { "plugged": ["amber_pulse", "reticle_tick"] }
     }
   }

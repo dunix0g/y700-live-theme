@@ -135,6 +135,79 @@ export function hexToRgb(hex, fallback = [0.5, 0.5, 0.5]) {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
+export function deriveMonetPalette(monet, isDark) {
+  const clean = ((monet && monet.seed) || '#E8A23A').replace('#', '');
+  const num = parseInt(clean, 16) || 0;
+  const r = ((num >> 16) & 255) / 255;
+  const g = ((num >> 8) & 255) / 255;
+  const b = (num & 255) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  let h = 0;
+  let s = 0;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    h =
+      (max === r
+        ? (g - b) / d + (g < b ? 6 : 0)
+        : max === g
+          ? (b - r) / d + 2
+          : (r - g) / d + 4) * 60;
+    s *= 100;
+  }
+
+  const style = (monet && monet.style) || 'TONAL_SPOT';
+  const aMult = ((monet && monet.accent_saturation) ?? 100) / 100;
+  const bMult = ((monet && monet.background_saturation) ?? 100) / 100;
+  const preset =
+    {
+      CMF: [Math.max(s, 76), 5, 18],
+      VIBRANT: [84, 22, 42],
+      EXPRESSIVE: [72, 20, 115],
+      FIDELITY: [Math.max(s, 45), 12, 35],
+      FRUIT_SALAD: [78, 18, -50],
+      SPRITZ: [14, 4, 0],
+      TONAL_SPOT: [54, 14, 60],
+    }[style] || [54, 14, 60];
+
+  const accentS = Math.min(100, preset[0] * aMult);
+  const neutralS = Math.min(65, preset[1] * bMult);
+  const hslHex = (hue, sat, lig) => {
+    hue = ((hue % 360) + 360) % 360;
+    sat /= 100;
+    lig /= 100;
+    const k = (n) => (n + hue / 30) % 12;
+    const a = sat * Math.min(lig, 1 - lig);
+    const f = (n) =>
+      Math.round((lig - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))) * 255)
+        .toString(16)
+        .padStart(2, '0');
+    return ('#' + f(0) + f(8) + f(4)).toUpperCase();
+  };
+
+  return isDark
+    ? {
+        primary: hslHex(h, accentS, 72),
+        onPrimary: hslHex(h, Math.min(85, accentS), 16),
+        iconBg: hslHex(h, Math.min(48, neutralS * 1.45 + 6), 20),
+        iconStroke: hslHex(h, accentS, 78),
+        surfaceContainer: hslHex(h, neutralS, 14),
+        onSurface: hslHex(h, Math.min(20, neutralS), 91),
+        tertiary: hslHex(h + preset[2], Math.min(90, accentS * 0.9), 74),
+      }
+    : {
+        primary: hslHex(h, accentS, 38),
+        onPrimary: '#FFFFFF',
+        iconBg: hslHex(h, Math.min(65, neutralS * 1.6 + 14), 88),
+        iconStroke: hslHex(h, accentS, 28),
+        surfaceContainer: hslHex(h, neutralS, 93),
+        onSurface: hslHex(h, Math.min(24, neutralS), 14),
+        tertiary: hslHex(h + preset[2], Math.min(85, accentS * 0.85), 36),
+      };
+}
+
 export function focusJsonToGl(focus) {
   const fx = Array.isArray(focus) && Number.isFinite(Number(focus[0])) ? Number(focus[0]) : 0.5;
   const fy = Array.isArray(focus) && Number.isFinite(Number(focus[1])) ? Number(focus[1]) : 0.5;
@@ -559,6 +632,14 @@ export class Y700Engine {
 
     const params = variant.params || {};
     const colors = (artwork && artwork.colors) || variant.colors || {};
+    const rawMonet = (artwork && artwork.monet) || variant.monet || {};
+    const monet = {
+      seed: rawMonet.seed || colors.primary || '#E8A23A',
+      style: rawMonet.style || 'TONAL_SPOT',
+      accent_saturation: Number.isFinite(Number(rawMonet.accent_saturation)) ? Number(rawMonet.accent_saturation) : 110,
+      background_saturation: Number.isFinite(Number(rawMonet.background_saturation)) ? Number(rawMonet.background_saturation) : 90,
+      background_lightness: Number.isFinite(Number(rawMonet.background_lightness)) ? Number(rawMonet.background_lightness) : 100,
+    };
     const scene = variant.scene || 'gallery';
     const isNearest = scene === 'pixel_rooftop' || variant.sampling === 'nearest';
     const logicalSize = Array.isArray(variant.logical_size) && variant.logical_size.length === 2
@@ -609,6 +690,7 @@ export class Y700Engine {
         uSub: hexToRgb(params.uSub, [0.16, 0.18, 0.21]),
       },
       colors,
+      monet,
       osc: variant.osc || null,
       extra,
       paletteFlat,
@@ -862,10 +944,15 @@ const dom = {
   resGroup: document.getElementById('res-group'),
   chkHud: document.getElementById('chk-hud'),
   selHudAnchor: document.getElementById('sel-hud-anchor'),
+  chkLauncherSim: document.getElementById('chk-launcher-sim'),
+  launcherSimOverlay: document.getElementById('launcher-sim-overlay'),
+  simMonetBadge: document.getElementById('sim-monet-badge'),
+  monetSummaryVal: document.getElementById('monet-summary-val'),
   btnRunSelftest: document.getElementById('btn-run-selftest'),
   hudOverlay: document.getElementById('hud-overlay'),
   hudTime: document.getElementById('hud-time'),
   hudDate: document.getElementById('hud-date'),
+  hudSep: document.querySelector('#hud-overlay .hud-sep'),
   hudTag: document.getElementById('hud-tag'),
   hudBatteryText: document.getElementById('hud-battery-text'),
   focusReticle: document.getElementById('focus-reticle'),
@@ -891,6 +978,7 @@ const state = {
   resMode: 'preview', // 'preview' (1520x952) | 'native' (3040x1904)
   hudEnabled: true,
   hudAnchor: 'bottom-left',
+  launcherSimEnabled: false,
   pickingFocus: false,
   activeDemo: 'osc_line',
   frozenTime: null, // number when URL ?time=...&p=... freezes time
@@ -941,6 +1029,24 @@ function getCurrentEndpoints() {
 }
 
 function updateHudOverlay(fromEp, toEp) {
+  const activeEp = state.progress >= 0.5 ? toEp : fromEp;
+  const monet = activeEp.monet || { seed: (activeEp.colors && activeEp.colors.primary) || '#E8A23A', style: 'TONAL_SPOT' };
+  const isDarkMonet = Boolean(activeEp.colors && activeEp.colors.dark_theme);
+  const derived = deriveMonetPalette(monet, isDarkMonet);
+  if (dom.monetSummaryVal) {
+    dom.monetSummaryVal.textContent = `${monet.style} · ${monet.seed}`;
+  }
+  if (dom.launcherSimOverlay) {
+    dom.launcherSimOverlay.classList.toggle('hidden', !state.launcherSimEnabled);
+    dom.launcherSimOverlay.style.setProperty('--sim-icon-bg', derived.iconBg);
+    dom.launcherSimOverlay.style.setProperty('--sim-icon-stroke', derived.iconStroke);
+    dom.launcherSimOverlay.style.setProperty('--sim-surface', derived.surfaceContainer);
+    dom.launcherSimOverlay.style.setProperty('--sim-on-surface', derived.onSurface);
+    if (dom.simMonetBadge) {
+      dom.simMonetBadge.textContent = `${monet.style} · ${monet.seed} (${isDarkMonet ? 'DARK' : 'LIGHT'})`;
+    }
+  }
+
   dom.hudOverlay.classList.toggle('hidden', !state.hudEnabled);
   if (!state.hudEnabled) return;
 
@@ -952,9 +1058,17 @@ function updateHudOverlay(fromEp, toEp) {
   );
   dom.hudOverlay.classList.add(`hud-anchor-${state.hudAnchor}`);
 
-  const activeEp = state.progress >= 0.5 ? toEp : fromEp;
   const isDarkText = Boolean(activeEp.colors && activeEp.colors.dark_text);
   dom.hudOverlay.classList.toggle('hud-dark-text', isDarkText);
+
+  const items = Array.isArray(activeEp.overlay && activeEp.overlay.items)
+    ? activeEp.overlay.items
+    : ['time', 'battery', 'tag'];
+  const showDate = items.includes('date');
+  dom.hudDate.classList.toggle('hidden', !showDate);
+  if (dom.hudSep) {
+    dom.hudSep.classList.toggle('hidden', !showDate);
+  }
 
   if (state.staticTimeText) {
     dom.hudTime.textContent = state.staticTimeText;
@@ -1594,6 +1708,14 @@ function bindEvents() {
     const { fromEp, toEp } = getCurrentEndpoints();
     updateHudOverlay(fromEp, toEp);
   });
+
+  if (dom.chkLauncherSim) {
+    dom.chkLauncherSim.addEventListener('change', () => {
+      state.launcherSimEnabled = dom.chkLauncherSim.checked;
+      const { fromEp, toEp } = getCurrentEndpoints();
+      updateHudOverlay(fromEp, toEp);
+    });
+  }
 
   // Manual trigger for pixel selftest
   dom.btnRunSelftest.addEventListener('click', async () => {

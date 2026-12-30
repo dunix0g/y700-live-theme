@@ -19,8 +19,9 @@
       "grade": { "saturation": 1.0, "exposure": 0.0, "temperature": 0.0, "contrast": 1.02, "vignette": 0.14 },
       "focus": [0.78, 0.32],
       "osc": { "y": 0.64, "amp": 0.028, "freq": 3.0, "speed": 0.24, "width_px": 1.6 },
-      "colors": { "primary": "#2A2C31", "secondary": "#D9D4C7", "tertiary": "#E8A23A", "dark_theme": true, "dark_text": false },
-      "overlay": { "enabled": true, "style": "telemetry", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "colors": { "primary": "#E8A23A", "secondary": "#D9D4C7", "tertiary": "#2A2C31", "dark_theme": true, "dark_text": false },
+      "monet": { "seed": "#E8A23A", "style": "CMF", "accent_saturation": 135, "background_saturation": 18, "background_lightness": 100, "pitch_black": false, "accurate_shades": true },
+      "overlay": { "enabled": true, "style": "telemetry", "anchor": "bottom-left", "items": ["time", "battery", "tag"] },
       "motion": { "plugged": ["vu", "osc_phase", "radar_glint"] }
     },
     "day": {
@@ -37,7 +38,8 @@
       "focus": [0.78, 0.32],
       "osc": { "y": 0.64, "amp": 0.024, "freq": 3.0, "speed": 0.20, "width_px": 1.6 },
       "colors": { "primary": "#D4652F", "secondary": "#E6E1D6", "tertiary": "#2B2E33", "dark_theme": false, "dark_text": true },
-      "overlay": { "enabled": true, "style": "telemetry", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "monet": { "seed": "#D4652F", "style": "CMF", "accent_saturation": 132, "background_saturation": 22, "background_lightness": 100, "pitch_black": false, "accurate_shades": true },
+      "overlay": { "enabled": true, "style": "telemetry", "anchor": "bottom-left", "items": ["time", "battery", "tag"] },
       "motion": { "plugged": ["vu", "osc_phase", "radar_glint"] }
     }
   }

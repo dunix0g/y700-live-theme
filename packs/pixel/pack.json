@@ -22,7 +22,8 @@
       "grade": { "saturation": 1.0, "exposure": 0.0, "temperature": 0.0, "contrast": 1.0, "vignette": 0.0 },
       "focus": [0.76, 0.22],
       "colors": { "primary": "#C47E96", "secondary": "#F5BC96", "tertiary": "#68629E", "dark_theme": false, "dark_text": false },
-      "overlay": { "enabled": true, "style": "pixel", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "monet": { "seed": "#837BA6", "style": "TONAL_SPOT", "accent_saturation": 115, "background_saturation": 84, "background_lightness": 100, "pitch_black": false, "accurate_shades": true },
+      "overlay": { "enabled": true, "style": "pixel", "anchor": "bottom-left", "items": ["time", "battery", "tag"] },
       "motion": { "plugged": ["clouds", "pinwheel", "foliage"] }
     },
     "day": {
@@ -41,7 +42,8 @@
       "grade": { "saturation": 1.0, "exposure": 0.0, "temperature": 0.0, "contrast": 1.0, "vignette": 0.0 },
       "focus": [0.76, 0.22],
       "colors": { "primary": "#3B82D6", "secondary": "#6CB4EB", "tertiary": "#E85D4A", "dark_theme": false, "dark_text": false },
-      "overlay": { "enabled": true, "style": "pixel", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "monet": { "seed": "#2978C8", "style": "TONAL_SPOT", "accent_saturation": 114, "background_saturation": 88, "background_lightness": 100, "pitch_black": false, "accurate_shades": true },
+      "overlay": { "enabled": true, "style": "pixel", "anchor": "bottom-left", "items": ["time", "battery", "tag"] },
       "motion": { "plugged": ["clouds", "pinwheel", "foliage"] }
     },
     "dusk": {
@@ -60,7 +62,8 @@
       "grade": { "saturation": 1.0, "exposure": 0.0, "temperature": 0.0, "contrast": 1.0, "vignette": 0.0 },
       "focus": [0.76, 0.22],
       "colors": { "primary": "#B04A60", "secondary": "#F09B54", "tertiary": "#FFE07D", "dark_theme": true, "dark_text": false },
-      "overlay": { "enabled": true, "style": "pixel", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "monet": { "seed": "#B04A60", "style": "EXPRESSIVE", "accent_saturation": 122, "background_saturation": 78, "background_lightness": 100, "pitch_black": false, "accurate_shades": true },
+      "overlay": { "enabled": true, "style": "pixel", "anchor": "bottom-left", "items": ["time", "battery", "tag"] },
       "motion": { "plugged": ["clouds", "pinwheel", "foliage", "windows"] }
     },
     "night": {
@@ -79,7 +82,8 @@
       "grade": { "saturation": 1.0, "exposure": 0.0, "temperature": 0.0, "contrast": 1.0, "vignette": 0.0 },
       "focus": [0.76, 0.22],
       "colors": { "primary": "#1E2F54", "secondary": "#6B86B0", "tertiary": "#F7D98C", "dark_theme": true, "dark_text": false },
-      "overlay": { "enabled": true, "style": "pixel", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "monet": { "seed": "#4D6699", "style": "TONAL_SPOT", "accent_saturation": 115, "background_saturation": 75, "background_lightness": 100, "pitch_black": false, "accurate_shades": true },
+      "overlay": { "enabled": true, "style": "pixel", "anchor": "bottom-left", "items": ["time", "battery", "tag"] },
       "motion": { "plugged": ["clouds", "pinwheel", "foliage", "stars", "windows"] }
     },
     "shadow": {
@@ -98,7 +102,8 @@
       "grade": { "saturation": 1.0, "exposure": 0.0, "temperature": 0.0, "contrast": 1.0, "vignette": 0.0 },
       "focus": [0.76, 0.22],
       "colors": { "primary": "#245C4E", "secondary": "#4AA894", "tertiary": "#C7F578", "dark_theme": true, "dark_text": false },
-      "overlay": { "enabled": true, "style": "pixel", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "monet": { "seed": "#3FBFA8", "style": "VIBRANT", "accent_saturation": 145, "background_saturation": 70, "background_lightness": 98, "pitch_black": false, "accurate_shades": true },
+      "overlay": { "enabled": true, "style": "pixel", "anchor": "bottom-left", "items": ["time", "battery", "tag"] },
       "motion": { "plugged": ["clouds", "pinwheel", "foliage", "stars", "windows"] }
     }
   }

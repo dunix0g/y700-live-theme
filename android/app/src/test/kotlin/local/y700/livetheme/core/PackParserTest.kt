@@ -91,6 +91,24 @@ class PackParserTest {
         val resolvedTelemetry = PackParser.resolveEndpoint(parsedPacks, EndpointSpec("telemetry", "night"))
         assertNotNull(resolvedTelemetry.osc)
         assertEquals(0.36f, resolvedTelemetry.osc!!.toGlCfg()[0], 1e-5f)
+        assertEquals("#E8A23A", resolvedTelemetry.colors.primary)
+        assertEquals("#E8A23A", resolvedTelemetry.monet.seed)
+        assertEquals("CMF", resolvedTelemetry.monet.style)
+        assertEquals(135, resolvedTelemetry.monet.accentSaturation)
+        assertEquals(18, resolvedTelemetry.monet.backgroundSaturation)
+        assertFalse(resolvedTelemetry.overlay.items.contains("date"))
+        val cbJson = org.json.JSONObject(resolvedTelemetry.monet.toColorBlendrConfigJson())
+        assertEquals("#E8A23A", cbJson.getString("seedColor"))
+        assertEquals("CMF", cbJson.getString("monetStyle"))
+        assertEquals(135, cbJson.getInt("accentSaturation"))
+        assertEquals(18, cbJson.getInt("backgroundSaturation"))
+        assertEquals(100, cbJson.getInt("backgroundLightness"))
+        assertFalse(cbJson.getBoolean("pitchBlack"))
+        assertTrue(cbJson.getBoolean("accurateShades"))
+
+        val resolvedTactical = PackParser.resolveEndpoint(parsedPacks, EndpointSpec("tactical", "night"))
+        assertEquals("CMF", resolvedTactical.monet.style)
+        assertEquals(12, resolvedTactical.monet.backgroundSaturation)
 
         val profilesDir = File(packsDir, "_profiles")
         val profileFiles = profilesDir.listFiles { f -> f.isFile && f.name.endsWith(".json") }?.toList().orEmpty()
@@ -244,6 +262,32 @@ class PackParserTest {
                     "focus": [0.5, 0.5],
                     "colors": { "primary": "#112233", "secondary": "#445566", "tertiary": "#778899", "dark_theme": true, "dark_text": false }
                   }]
+                }
+              }
+            }
+            """.trimIndent(),
+            // Invalid monet style
+            """
+            {
+              "schema": 1, "id": "m", "name": "M",
+              "variants": {
+                "d": {
+                  "scene": "gallery", "focus": [0.5, 0.5],
+                  "colors": { "primary": "#112233", "secondary": "#445566", "tertiary": "#778899", "dark_theme": true, "dark_text": false },
+                  "monet": { "seed": "#E8A23A", "style": "INVALID_STYLE", "accent_saturation": 110 }
+                }
+              }
+            }
+            """.trimIndent(),
+            // Out-of-range monet background_saturation
+            """
+            {
+              "schema": 1, "id": "m2", "name": "M2",
+              "variants": {
+                "d": {
+                  "scene": "gallery", "focus": [0.5, 0.5],
+                  "colors": { "primary": "#112233", "secondary": "#445566", "tertiary": "#778899", "dark_theme": true, "dark_text": false },
+                  "monet": { "seed": "#E8A23A", "style": "CMF", "background_saturation": 250 }
                 }
               }
             }

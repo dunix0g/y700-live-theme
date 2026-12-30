@@ -19,7 +19,8 @@
       "grade": { "saturation": 1.0, "exposure": 0.0, "temperature": 0.0, "contrast": 1.0, "vignette": 0.08 },
       "focus": [0.5, 0.35],
       "colors": { "primary": "#2B3A4A", "secondary": "#E08B55", "tertiary": "#ECE7DC", "dark_theme": true, "dark_text": false },
-      "overlay": { "enabled": true, "style": "minimal", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "monet": { "seed": "#E08B55", "style": "TONAL_SPOT", "accent_saturation": 112, "background_saturation": 88, "background_lightness": 100, "pitch_black": false, "accurate_shades": true },
+      "overlay": { "enabled": true, "style": "minimal", "anchor": "bottom-left", "items": ["time", "battery", "tag"] },
       "motion": { "plugged": ["drift"] }
     }
   }

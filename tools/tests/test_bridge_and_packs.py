@@ -346,33 +346,80 @@ class IconReloadCoordinatorTest(unittest.TestCase):
             coord.on_transition_done({"type": "transition_done", "primary": "#102030", "manual": True})
             self.assertEqual(coord.get_state()["reload_count"], 1)
 
-            # Manual within 120s -> blocked
-            clock.advance(119.0)
+            # Manual within 10s -> queued for retry
+            clock.advance(9.0)
             coord.on_transition_done({"type": "transition_done", "primary": "#405060", "manual": True})
             state = coord.get_state()
             self.assertEqual(state["reload_count"], 1)
             self.assertEqual(state["last_reason"], "cooldown")
             self.assertEqual(state["pending_color"], "#405060")
 
-            # Manual after 120s -> allowed
+            # Manual after 10s -> allowed
             clock.advance(2.0)
             coord.on_transition_done({"type": "transition_done", "primary": "#405060", "manual": True})
             self.assertEqual(coord.get_state()["reload_count"], 2)
             self.assertEqual(coord.get_state()["last_reloaded_color"], "#405060")
 
-            # Auto within 600s -> blocked even after 300s
-            clock.advance(300.0)
+            # Auto within 300s -> queued even after 200s
+            clock.advance(200.0)
             coord.on_transition_done({"type": "transition_done", "primary": "#708090", "manual": False})
             state = coord.get_state()
             self.assertEqual(state["reload_count"], 2)
             self.assertEqual(state["last_reason"], "cooldown")
             self.assertEqual(state["pending_color"], "#708090")
 
-            # Auto after 600s -> allowed
-            clock.advance(301.0)
+            # Auto after 300s -> allowed
+            clock.advance(101.0)
             coord.on_transition_done({"type": "transition_done", "primary": "#708090", "manual": False})
             self.assertEqual(coord.get_state()["reload_count"], 3)
             self.assertEqual(coord.get_state()["last_reloaded_color"], "#708090")
+        finally:
+            coord.shutdown()
+
+    def test_retry_timer_monet_seed_and_ui_night_fallback(self) -> None:
+        ctl = MockCtlRunner()
+        coord = bridge.IconReloadCoordinator(
+            clock=time.monotonic,
+            ctl_runner=ctl,
+            debounce_sec=0.0,
+            manual_cooldown_sec=0.08,
+            focus_retry_sec=0.08,
+        )
+        try:
+            coord.on_transition_done(
+                {
+                    "type": "transition_done",
+                    "primary": "#2A2C31",
+                    "monet": {"seed": "#E8A23A", "style": "CMF"},
+                    "dark_theme": True,
+                    "manual": True,
+                }
+            )
+            self.assertEqual(coord.get_state()["reload_count"], 1)
+            self.assertEqual(coord.get_state()["last_reloaded_color"], "#E8A23A")
+            # ui-night probe was attempted and its non-zero rc did not block launcher reload
+            ui_night_calls = [c for c in ctl.calls if len(c[0]) >= 2 and c[0][1] == "ui-night"]
+            self.assertEqual(len(ui_night_calls), 1)
+            self.assertEqual(ui_night_calls[0][0], ["/usr/local/bin/y700-ctl", "ui-night", "yes"])
+
+            # Rapid second switch inside 0.08s manual cooldown -> auto-retried by _retry_timer
+            ctl.reload_event.clear()
+            coord.on_transition_done(
+                {
+                    "type": "transition_done",
+                    "primary": "#B04A60",
+                    "dark_theme": True,
+                    "manual": True,
+                }
+            )
+            self.assertEqual(coord.get_state()["last_reason"], "cooldown")
+            self.assertTrue(ctl.reload_event.wait(timeout=1.5))
+            deadline = time.monotonic() + 1.0
+            while coord.get_state()["reload_count"] < 2 and time.monotonic() < deadline:
+                time.sleep(0.01)
+            self.assertEqual(coord.get_state()["reload_count"], 2)
+            self.assertEqual(coord.get_state()["last_reloaded_color"], "#B04A60")
+            self.assertFalse(coord.get_state()["pending_reload"])
         finally:
             coord.shutdown()
 
@@ -458,6 +505,12 @@ class ValidatorsTest(unittest.TestCase):
                             "dark_theme": "yes",
                             "dark_text": False,
                         },
+                        "monet": {
+                            "seed": "bad-seed",
+                            "style": "NO_SUCH_STYLE",
+                            "accent_saturation": 999,
+                            "pitch_black": "no",
+                        },
                         "artworks": [
                             {
                                 "file": "../escape.jpg",
@@ -497,6 +550,8 @@ class ValidatorsTest(unittest.TestCase):
             self.assertIn("16-color palette", joined)
             self.assertIn("focus must be", joined)
             self.assertIn("invalid hex color", joined)
+            self.assertIn("monet.style", joined)
+            self.assertIn("monet.accent_saturation", joined)
             self.assertIn("escapes pack dir", joined)
             self.assertIn("invalid time", joined)
             self.assertIn("unknown transition shader", joined)

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Y700 Live Theme · WebGL2 Transition Studio</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main id="stage" aria-label="Y700 Live Wallpaper Canvas Stage">
+    <div id="canvas-wrap">
+      <canvas id="gl-canvas" width="1520" height="952"></canvas>
+
+      <!-- Focus picker crosshair (visible only when focus picking is active) -->
+      <div id="focus-reticle" class="hidden" aria-hidden="true">
+        <span class="reticle-ring"></span>
+        <span class="reticle-label" id="focus-reticle-label">0.50, 0.50</span>
+      </div>
+
+      <!-- Lightweight static typography HUD overlay inside canvas safe zone -->
+      <section id="hud-overlay" class="hud-anchor-bottom-left" aria-label="Theme HUD Overlay">
+        <div class="hud-top-row">
+          <span class="hud-time" id="hud-time">18:00</span>
+          <span class="hud-battery" id="hud-battery">
+            <span class="bat-icon" aria-hidden="true"><span class="bat-fill"></span></span>
+            <span id="hud-battery-text">CHG 86%</span>
+          </span>
+        </div>
+        <div class="hud-meta-row">
+          <span class="hud-date" id="hud-date">TUE · DEC 30</span>
+          <span class="hud-sep">//</span>
+          <span class="hud-tag" id="hud-tag">OSC // NIGHT · 60FPS</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Minimal floating toggle pill when drawer is collapsed -->
+  <button id="drawer-reopen-btn" class="floating-pill hidden" type="button" title="展开控制台 (H)">
+    <span class="pill-dot"></span>
+    <span>STUDIO</span>
+    <kbd>H</kbd>
+  </button>
+
+  <!-- Compact dark engineering instrument control drawer -->
+  <aside id="control-drawer" aria-label="Transition Studio Controls">
+    <header class="drawer-header">
+      <div class="brand-block">
+        <span class="brand-dot" id="status-dot"></span>
+        <div>
+          <h1 class="brand-title">Y700 LIVE // STUDIO</h1>
+          <div class="brand-sub" id="telemetry-readout">60 FPS · 0 F · 1520×952</div>
+        </div>
+      </div>
+      <button id="btn-hide-drawer" class="icon-btn" type="button" title="隐藏控制台 (H)">
+        <span>隐藏</span>
+        <kbd>H</kbd>
+      </button>
+    </header>
+
+    <div class="drawer-scroll">
+      <!-- 1. Signature Scene Demos -->
+      <section class="panel-section">
+        <div class="section-head">
+          <h2>名场面剧本</h2>
+          <span class="section-hint">一键加载并播放</span>
+        </div>
+        <div class="demo-grid" id="demo-grid">
+          <button type="button" class="demo-btn" data-demo="osc_line">
+            <span class="demo-name">一线成谱</span>
+            <span class="demo-sub">osc_line · 18:00</span>
+          </button>
+          <button type="button" class="demo-btn" data-demo="telemetry_settled">
+            <span class="demo-name">暗夜遥测</span>
+            <span class="demo-sub">telemetry · p=1</span>
+          </button>
+          <button type="button" class="demo-btn" data-demo="riso_register">
+            <span class="demo-name">分色套印</span>
+            <span class="demo-sub">riso_register</span>
+          </button>
+          <button type="button" class="demo-btn" data-demo="radar_sweep">
+            <span class="demo-name">雷达扇扫</span>
+            <span class="demo-sub">radar_sweep</span>
+          </button>
+          <button type="button" class="demo-btn" data-demo="pixel_collapse">
+            <span class="demo-name">像素坍缩</span>
+            <span class="demo-sub">pixel_collapse</span>
+          </button>
+          <button type="button" class="demo-btn" data-demo="pixel_reverse">
+            <span class="demo-name">像素切出</span>
+            <span class="demo-sub">:reverse 溶解</span>
+          </button>
+          <button type="button" class="demo-btn" data-demo="shadow_hour">
+            <span class="demo-name">影时间 00:00</span>
+            <span class="demo-sub">shadow_hour</span>
+          </button>
+          <button type="button" class="demo-btn" data-demo="light_ripple">
+            <span class="demo-name">光源波纹</span>
+            <span class="demo-sub">light_ripple</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. Transition & Playback Controls -->
+      <section class="panel-section">
+        <div class="section-head">
+          <h2>转场播放控制</h2>
+          <span class="mono-val" id="progress-value">p = 0.000</span>
+        </div>
+
+        <div class="field-row">
+          <label for="sel-transition">转场</label>
+          <select id="sel-transition">
+            <option value="osc_line">osc_line · 一线成谱</option>
+            <option value="riso_register">riso_register · 分色套印</option>
+            <option value="radar_sweep">radar_sweep · 雷达扇扫</option>
+            <option value="pixel_collapse">pixel_collapse · 像素坍缩</option>
+            <option value="pixel_collapse:reverse">pixel_collapse:reverse · 反向切出</option>
+            <option value="shadow_hour">shadow_hour · 影时间冲击环</option>
+            <option value="light_ripple">light_ripple · 光源借位波纹</option>
+            <option value="crossfade">crossfade · 柔和均衡兜底</option>
+          </select>
+        </div>
+
+        <div class="progress-wrap">
+          <input id="rng-progress" type="range" min="0" max="1" step="0.001" value="0" aria-label="Transition progress uProgress" />
+          <div class="progress-ticks">
+            <button type="button" class="tick-btn" data-p="0">0.00</button>
+            <button type="button" class="tick-btn" data-p="0.34">0.34</button>
+            <button type="button" class="tick-btn" data-p="0.5">0.50</button>
+            <button type="button" class="tick-btn" data-p="0.85">0.85</button>
+            <button type="button" class="tick-btn" data-p="1">1.00</button>
+          </div>
+        </div>
+
+        <div class="transport-bar">
+          <button id="btn-play" class="primary-btn" type="button">播放</button>
+          <button id="btn-replay" class="ghost-btn" type="button">重播</button>
+          <button id="btn-swap" class="ghost-btn" type="button" title="互换 From 与 To">A↔B</button>
+          <label class="toggle-chip">
+            <input id="chk-loop" type="checkbox" />
+            <span>循环</span>
+          </label>
+        </div>
+
+        <div class="speed-duration-row">
+          <div class="segmented" id="speed-group" role="group" aria-label="Playback speed">
+            <button type="button" data-speed="0.25">0.25x</button>
+            <button type="button" data-speed="0.5">0.5x</button>
+            <button type="button" data-speed="1" class="active">1x</button>
+          </div>
+          <div class="duration-box">
+            <label for="inp-duration">时长</label>
+            <input id="inp-duration" type="number" min="200" max="15000" step="100" value="3400" />
+            <span>ms</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Free Endpoint Selectors (Dynamic from /packs/index.json) -->
+      <section class="panel-section">
+        <div class="section-head">
+          <h2>自由组合（From → To）</h2>
+          <span class="section-hint" id="packs-count-badge">加载中...</span>
+        </div>
+
+        <div class="endpoint-card">
+          <div class="endpoint-title">
+            <span class="badge badge-from">FROM</span>
+            <span class="sampling-tag" id="from-sampling-tag">LINEAR</span>
+          </div>
+          <div class="endpoint-grid">
+            <select id="sel-from-pack" aria-label="From Pack"></select>
+            <select id="sel-from-variant" aria-label="From Variant"></select>
+            <select id="sel-from-art" class="full-span" aria-label="From Artwork"></select>
+          </div>
+        </div>
+
+        <div class="endpoint-card">
+          <div class="endpoint-title">
+            <span class="badge badge-to">TO</span>
+            <span class="sampling-tag" id="to-sampling-tag">LINEAR</span>
+          </div>
+          <div class="endpoint-grid">
+            <select id="sel-to-pack" aria-label="To Pack"></select>
+            <select id="sel-to-variant" aria-label="To Variant"></select>
+            <select id="sel-to-art" class="full-span" aria-label="To Artwork"></select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Color Grading & Focus Picker -->
+      <section class="panel-section">
+        <div class="section-head">
+          <h2>控色与光源焦点</h2>
+          <div class="segmented mini" id="grade-target-group">
+            <button type="button" data-target="from">From</button>
+            <button type="button" data-target="to" class="active">To</button>
+          </div>
+        </div>
+
+        <div class="slider-list">
+          <div class="slider-row">
+            <label for="rng-sat">饱和度</label>
+            <input id="rng-sat" type="range" min="0.5" max="1.6" step="0.01" value="1.0" />
+            <span class="mono-val" id="val-sat">1.00</span>
+          </div>
+          <div class="slider-row">
+            <label for="rng-exp">曝光 EV</label>
+            <input id="rng-exp" type="range" min="-0.6" max="0.6" step="0.01" value="0.0" />
+            <span class="mono-val" id="val-exp">+0.00</span>
+          </div>
+          <div class="slider-row">
+            <label for="rng-temp">色温</label>
+            <input id="rng-temp" type="range" min="-0.4" max="0.4" step="0.01" value="0.0" />
+            <span class="mono-val" id="val-temp">+0.00</span>
+          </div>
+          <div class="slider-row">
+            <label for="rng-cont">对比度</label>
+            <input id="rng-cont" type="range" min="0.7" max="1.4" step="0.01" value="1.0" />
+            <span class="mono-val" id="val-cont">1.00</span>
+          </div>
+          <div class="slider-row">
+            <label for="rng-vig">暗角</label>
+            <input id="rng-vig" type="range" min="0.0" max="0.4" step="0.01" value="0.08" />
+            <span class="mono-val" id="val-vig">0.08</span>
+          </div>
+        </div>
+
+        <div class="focus-bar">
+          <div class="focus-coords">
+            <span class="focus-label">FOCUS</span>
+            <span class="mono-val" id="val-focus">[0.78, 0.32]</span>
+          </div>
+          <div class="focus-actions">
+            <button id="btn-pick-focus" class="ghost-btn" type="button">点击画布拾取</button>
+            <button id="btn-reset-grade" class="ghost-btn" type="button">重置</button>
+          </div>
+        </div>
+
+        <button id="btn-copy-json" class="copy-json-btn" type="button">复制当前预设 JSON</button>
+      </section>
+
+      <!-- 5. Power Policy, Resolution, HUD & Selftest -->
+      <section class="panel-section">
+        <div class="section-head">
+          <h2>电源策略 · 分辨率 · 叠层</h2>
+        </div>
+
+        <div class="control-row-split">
+          <div class="segmented full" id="power-group">
+            <button type="button" data-plugged="1" class="active">插电 60fps</button>
+            <button type="button" data-plugged="0">未插电 ECO 0fps</button>
+          </div>
+        </div>
+
+        <div class="control-row-split">
+          <div class="segmented full" id="res-group">
+            <button type="button" data-res="preview" class="active">1520×952 (4x)</button>
+            <button type="button" data-res="native">3040×1904 (1:1)</button>
+          </div>
+        </div>
+
+        <div class="hud-control-row">
+          <label class="toggle-chip">
+            <input id="chk-hud" type="checkbox" checked />
+            <span>信息叠层</span>
+          </label>
+          <select id="sel-hud-anchor" aria-label="HUD Anchor Position">
+            <option value="bottom-left" selected>左下角</option>
+            <option value="top-left">左上角</option>
+            <option value="top-right">右上角</option>
+            <option value="bottom-right">右下角</option>
+          </select>
+          <button id="btn-run-selftest" class="ghost-btn" type="button">像素自检</button>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Automated Pixel Selftest Report Overlay -->
+  <section id="selftest-overlay" class="hidden" aria-label="Automated Pixel Selftest Report">
+    <div class="selftest-card">
+      <header class="selftest-head">
+        <div>
+          <span class="selftest-eyebrow">Y700 LIVE // PIXEL SELFTEST</span>
+          <h2 id="selftest-title">正在运行 WebGL2 像素自检...</h2>
+        </div>
+        <div class="selftest-head-right">
+          <span id="selftest-badge" class="status-badge running">RUNNING</span>
+          <button id="btn-close-selftest" class="icon-btn" type="button">关闭</button>
+        </div>
+      </header>
+      <div id="selftest-summary" class="selftest-summary"></div>
+      <div id="selftest-list" class="selftest-list"></div>
+    </div>
+  </section>
+
+  <!-- Subtle toast notification -->
+  <div id="toast" class="hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

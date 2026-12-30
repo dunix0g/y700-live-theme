@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "gallery",
+  "name": "画廊手绘",
+  "description": "真人画师插画主力常驻包（公开仓内置水粉彩绘程序化兜底；本机同步后加载私人画师原画）",
+  "version": "1.0.0",
+  "order": 1,
+  "variants": {
+    "day": {
+      "label": "晴昼",
+      "scene": "gallery",
+      "sampling": "linear",
+      "params": {
+        "uBg": "#3B82D6",
+        "uInk": "#F7F3E8",
+        "uAccent": "#7FD0F5",
+        "uSub": "#4D8A6B"
+      },
+      "grade": { "saturation": 1.04, "exposure": 0.0, "temperature": 0.03, "contrast": 1.02, "vignette": 0.08 },
+      "focus": [0.41, 0.24],
+      "colors": { "primary": "#2F82C8", "secondary": "#8AD0F0", "tertiary": "#5BA07A", "dark_theme": false, "dark_text": false },
+      "overlay": { "enabled": true, "style": "minimal", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "motion": { "plugged": ["drift", "focus_glow"] },
+      "artworks": []
+    },
+    "twilight": {
+      "label": "暮霞",
+      "scene": "gallery",
+      "sampling": "linear",
+      "params": {
+        "uBg": "#6E4A8E",
+        "uInk": "#F8E5D4",
+        "uAccent": "#F29B68",
+        "uSub": "#4E5B94"
+      },
+      "grade": { "saturation": 1.05, "exposure": 0.0, "temperature": 0.05, "contrast": 1.03, "vignette": 0.1 },
+      "focus": [0.49, 0.22],
+      "colors": { "primary": "#8A56AC", "secondary": "#F29B68", "tertiary": "#6275B8", "dark_theme": false, "dark_text": false },
+      "overlay": { "enabled": true, "style": "minimal", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "motion": { "plugged": ["drift", "focus_glow"] },
+      "artworks": []
+    },
+    "night": {
+      "label": "星夜",
+      "scene": "gallery",
+      "sampling": "linear",
+      "params": {
+        "uBg": "#1F2A4D",
+        "uInk": "#EAE2DC",
+        "uAccent": "#D87A6C",
+        "uSub": "#455585"
+      },
+      "grade": { "saturation": 1.02, "exposure": 0.0, "temperature": 0.02, "contrast": 1.03, "vignette": 0.14 },
+      "focus": [0.56, 0.72],
+      "colors": { "primary": "#D87A6C", "secondary": "#3A4B78", "tertiary": "#F0B07A", "dark_theme": true, "dark_text": false },
+      "overlay": { "enabled": true, "style": "minimal", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "motion": { "plugged": ["drift", "focus_glow"] },
+      "artworks": []
+    }
+  }
+}

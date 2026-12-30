@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Y700 Live Theme</string>
+    <string name="wallpaper_description">Multi-style GLSL ES 3.00 live theme engine with causal transitions and battery-aware power gating.</string>
+    <string name="tile_label">Next Theme</string>
+</resources>

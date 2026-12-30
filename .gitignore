@@ -1,0 +1,35 @@
+# Private artwork packs (never committed to public repo)
+packs-private/
+
+# Build outputs & runtime state
+dist/
+state/
+*.apk
+*.aab
+
+# Signing keys & secrets
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+.safety-blocklist
+
+# Python & OS caches
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.DS_Store
+
+# Android / Gradle build caches
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+
+# Build-time synced shared assets (source of truth: shaders/ and packs/)
+android/app/src/main/assets/shaders/
+android/app/src/main/assets/packs/

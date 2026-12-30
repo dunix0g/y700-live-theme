@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "riso",
+  "name": "孔版波普",
+  "description": "日式孔版印刷与复古杂志视觉：棉纸纤维底纹、三专色 15°/45°/75° 半调网点套印与套准规线",
+  "version": "1.0.0",
+  "order": 3,
+  "variants": {
+    "day": {
+      "label": "棉纸三色",
+      "scene": "riso",
+      "sampling": "linear",
+      "params": {
+        "uBg": "#F3EDE0",
+        "uInk": "#E05A47",
+        "uAccent": "#247BA0",
+        "uSub": "#E5B23A"
+      },
+      "extra": [84.0, 0.0, 0.0, 1.0],
+      "grade": { "saturation": 1.03, "exposure": 0.0, "temperature": 0.04, "contrast": 1.02, "vignette": 0.07 },
+      "focus": [0.62, 0.36],
+      "colors": { "primary": "#E05A47", "secondary": "#247BA0", "tertiary": "#E5B23A", "dark_theme": false, "dark_text": true },
+      "overlay": { "enabled": true, "style": "riso", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "motion": { "plugged": ["halftone_breath"] }
+    },
+    "night": {
+      "label": "深靛套印",
+      "scene": "riso",
+      "sampling": "linear",
+      "params": {
+        "uBg": "#1D2230",
+        "uInk": "#5B85D9",
+        "uAccent": "#EC8C5E",
+        "uSub": "#9AD1C2"
+      },
+      "extra": [84.0, 1.0, 0.0, 1.0],
+      "grade": { "saturation": 1.04, "exposure": 0.02, "temperature": 0.01, "contrast": 1.03, "vignette": 0.12 },
+      "focus": [0.62, 0.36],
+      "colors": { "primary": "#EC8C5E", "secondary": "#5B85D9", "tertiary": "#9AD1C2", "dark_theme": true, "dark_text": false },
+      "overlay": { "enabled": true, "style": "riso", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "motion": { "plugged": ["halftone_breath"] }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "tactical",
+  "name": "战术机能",
+  "description": "冷灰黑硬朗切角模块秩序 + 单点战术琥珀高亮",
+  "version": "1.0.0",
+  "order": 4,
+  "variants": {
+    "night": {
+      "label": "暗钢琥珀",
+      "scene": "tactical",
+      "sampling": "linear",
+      "params": {
+        "uBg": "#121417",
+        "uInk": "#2E3540",
+        "uAccent": "#F59E0B",
+        "uSub": "#1A1E24"
+      },
+      "extra": [0.0, 0.0, 0.0, 1.0],
+      "grade": { "saturation": 1.0, "exposure": 0.0, "temperature": -0.02, "contrast": 1.04, "vignette": 0.14 },
+      "focus": [0.68, 0.44],
+      "colors": { "primary": "#F59E0B", "secondary": "#2E3540", "tertiary": "#8A95A5", "dark_theme": true, "dark_text": false },
+      "overlay": { "enabled": true, "style": "telemetry", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "motion": { "plugged": ["amber_pulse", "reticle_tick"] }
+    },
+    "day": {
+      "label": "钛灰阵列",
+      "scene": "tactical",
+      "sampling": "linear",
+      "params": {
+        "uBg": "#D8DCE2",
+        "uInk": "#262B33",
+        "uAccent": "#D97706",
+        "uSub": "#CBD0D8"
+      },
+      "extra": [1.0, 0.0, 0.0, 1.0],
+      "grade": { "saturation": 1.0, "exposure": 0.0, "temperature": -0.02, "contrast": 1.02, "vignette": 0.06 },
+      "focus": [0.68, 0.44],
+      "colors": { "primary": "#D97706", "secondary": "#CBD0D8", "tertiary": "#262B33", "dark_theme": false, "dark_text": true },
+      "overlay": { "enabled": true, "style": "telemetry", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "motion": { "plugged": ["amber_pulse", "reticle_tick"] }
+    }
+  }
+}

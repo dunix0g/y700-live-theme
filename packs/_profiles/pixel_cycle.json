@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "pixel_cycle",
+  "name": "像素剧场全天演进（含 00:00 影时间）",
+  "rules": [
+    {
+      "id": "pixel_dawn",
+      "at": "06:00",
+      "target": { "pack": "pixel", "variant": "dawn" },
+      "transition": { "shader": "pixel_collapse", "duration_ms": 2600 },
+      "system": { "night_mode": "light" }
+    },
+    {
+      "id": "pixel_day",
+      "at": "08:30",
+      "target": { "pack": "pixel", "variant": "day" },
+      "transition": { "shader": "pixel_collapse", "duration_ms": 2600 },
+      "system": { "night_mode": "light" }
+    },
+    {
+      "id": "pixel_dusk",
+      "at": "17:00",
+      "target": { "pack": "pixel", "variant": "dusk" },
+      "transition": { "shader": "pixel_collapse", "duration_ms": 2800 },
+      "system": { "night_mode": "dark" }
+    },
+    {
+      "id": "pixel_night",
+      "at": "19:30",
+      "target": { "pack": "pixel", "variant": "night" },
+      "transition": { "shader": "pixel_collapse", "duration_ms": 2800 },
+      "system": { "night_mode": "dark" }
+    },
+    {
+      "id": "pixel_shadow",
+      "at": "00:00",
+      "enabled": true,
+      "target": { "pack": "pixel", "variant": "shadow" },
+      "transition": { "shader": "shadow_hour", "duration_ms": 4000 },
+      "system": { "night_mode": "dark" }
+    }
+  ],
+  "manual": {
+    "hold": "until_next_rule",
+    "transition_by_target": {
+      "gallery": "light_ripple",
+      "riso": "riso_register",
+      "telemetry": "osc_line",
+      "tactical": "radar_sweep",
+      "pixel": "pixel_collapse"
+    },
+    "exit_transition_by_source": {
+      "pixel": "pixel_collapse:reverse"
+    }
+  },
+  "power": {
+    "plugged": { "fps": 60, "motion": true },
+    "unplugged": { "fps": 0, "manual_transition": "short", "short_ms": 420, "scheduled_transition": "snap" }
+  },
+  "bridge": { "url": "http://127.0.0.1:47700", "icon_refresh": true }
+}

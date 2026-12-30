@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "default",
+  "name": "跨风格昼夜联动（18:00 一线成谱）",
+  "rules": [
+    {
+      "id": "morning",
+      "at": "07:00",
+      "target": { "pack": "gallery", "variant": "day" },
+      "transition": { "shader": "light_ripple", "duration_ms": 2600 },
+      "system": { "night_mode": "light" }
+    },
+    {
+      "id": "dusk",
+      "at": "17:00",
+      "target": { "pack": "gallery", "variant": "twilight" },
+      "transition": { "shader": "light_ripple", "duration_ms": 2600 },
+      "system": { "night_mode": "light" }
+    },
+    {
+      "id": "night_telemetry",
+      "at": "18:00",
+      "target": { "pack": "telemetry", "variant": "night" },
+      "transition": { "shader": "osc_line", "duration_ms": 3400 },
+      "system": { "night_mode": "dark" }
+    },
+    {
+      "id": "shadow_hour",
+      "at": "00:00",
+      "enabled": false,
+      "when": { "active_pack": "pixel" },
+      "target": { "pack": "pixel", "variant": "shadow" },
+      "transition": { "shader": "shadow_hour", "duration_ms": 4000 },
+      "system": { "night_mode": "dark" }
+    }
+  ],
+  "manual": {
+    "hold": "until_next_rule",
+    "transition_by_target": {
+      "gallery": "light_ripple",
+      "riso": "riso_register",
+      "telemetry": "radar_sweep",
+      "tactical": "radar_sweep",
+      "pixel": "pixel_collapse"
+    },
+    "exit_transition_by_source": {
+      "pixel": "pixel_collapse:reverse"
+    }
+  },
+  "power": {
+    "plugged": { "fps": 60, "motion": true },
+    "unplugged": { "fps": 0, "manual_transition": "short", "short_ms": 420, "scheduled_transition": "snap" }
+  },
+  "bridge": { "url": "http://127.0.0.1:47700", "icon_refresh": true }
+}

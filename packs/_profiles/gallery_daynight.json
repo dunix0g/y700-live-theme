@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "gallery_daynight",
+  "name": "纯画廊三时段（光源借位波纹）",
+  "rules": [
+    {
+      "id": "gallery_day",
+      "at": "07:00",
+      "target": { "pack": "gallery", "variant": "day" },
+      "transition": { "shader": "light_ripple", "duration_ms": 2600 },
+      "system": { "night_mode": "light" }
+    },
+    {
+      "id": "gallery_twilight",
+      "at": "17:00",
+      "target": { "pack": "gallery", "variant": "twilight" },
+      "transition": { "shader": "light_ripple", "duration_ms": 2600 },
+      "system": { "night_mode": "light" }
+    },
+    {
+      "id": "gallery_night",
+      "at": "21:30",
+      "target": { "pack": "gallery", "variant": "night" },
+      "transition": { "shader": "light_ripple", "duration_ms": 2800 },
+      "system": { "night_mode": "dark" }
+    }
+  ],
+  "manual": {
+    "hold": "until_next_rule",
+    "transition_by_target": {
+      "gallery": "light_ripple",
+      "riso": "riso_register",
+      "telemetry": "osc_line",
+      "tactical": "radar_sweep",
+      "pixel": "pixel_collapse"
+    },
+    "exit_transition_by_source": {
+      "pixel": "pixel_collapse:reverse"
+    }
+  },
+  "power": {
+    "plugged": { "fps": 60, "motion": true },
+    "unplugged": { "fps": 0, "manual_transition": "short", "short_ms": 420, "scheduled_transition": "snap" }
+  },
+  "bridge": { "url": "http://127.0.0.1:47700", "icon_refresh": true }
+}

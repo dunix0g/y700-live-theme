@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "telemetry",
+  "name": "模拟遥测",
+  "description": "哑光炭黑/工程米灰波谱仪表台：1px 游标刻度尺、00° 雷达圆弧、OSC // PHI 正弦波谱与 VU // dB 电平微动",
+  "version": "1.0.0",
+  "order": 2,
+  "variants": {
+    "night": {
+      "label": "暗夜波谱",
+      "scene": "telemetry",
+      "sampling": "linear",
+      "params": {
+        "uBg": "#15171A",
+        "uInk": "#D9D4C7",
+        "uAccent": "#E8A23A",
+        "uSub": "#2A2E35"
+      },
+      "grade": { "saturation": 1.0, "exposure": 0.0, "temperature": 0.0, "contrast": 1.02, "vignette": 0.14 },
+      "focus": [0.78, 0.32],
+      "osc": { "y": 0.64, "amp": 0.028, "freq": 3.0, "speed": 0.24, "width_px": 1.6 },
+      "colors": { "primary": "#2A2C31", "secondary": "#D9D4C7", "tertiary": "#E8A23A", "dark_theme": true, "dark_text": false },
+      "overlay": { "enabled": true, "style": "telemetry", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "motion": { "plugged": ["vu", "osc_phase", "radar_glint"] }
+    },
+    "day": {
+      "label": "工程米灰",
+      "scene": "telemetry",
+      "sampling": "linear",
+      "params": {
+        "uBg": "#E6E1D6",
+        "uInk": "#2B2E33",
+        "uAccent": "#D4652F",
+        "uSub": "#C8C2B4"
+      },
+      "grade": { "saturation": 1.0, "exposure": 0.0, "temperature": 0.03, "contrast": 1.0, "vignette": 0.06 },
+      "focus": [0.78, 0.32],
+      "osc": { "y": 0.64, "amp": 0.024, "freq": 3.0, "speed": 0.20, "width_px": 1.6 },
+      "colors": { "primary": "#D4652F", "secondary": "#E6E1D6", "tertiary": "#2B2E33", "dark_theme": false, "dark_text": true },
+      "overlay": { "enabled": true, "style": "telemetry", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "motion": { "plugged": ["vu", "osc_phase", "radar_glint"] }
+    }
+  }
+}

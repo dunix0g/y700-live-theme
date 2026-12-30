@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Dark obsidian rounded square chassis -->
+    <path
+        android:fillColor="#0D1117"
+        android:pathData="M20,6 L88,6 Q102,6 102,20 L102,88 Q102,102 88,102 L20,102 Q6,102 6,88 L6,20 Q6,6 20,6 Z"
+        android:strokeColor="#26303D"
+        android:strokeWidth="2" />
+
+    <!-- Radar sweep sector -->
+    <path
+        android:fillColor="#2638BDF8"
+        android:pathData="M54,54 L54,20 A34,34 0 0,1 78.04,29.96 Z" />
+
+    <!-- Radar concentric rings and axes -->
+    <path
+        android:pathData="M54,20 A34,34 0 1,0 54,88 A34,34 0 1,0 54,20 Z"
+        android:strokeColor="#334155"
+        android:strokeWidth="1.5" />
+    <path
+        android:pathData="M54,34 A20,20 0 1,0 54,74 A20,20 0 1,0 54,34 Z"
+        android:strokeColor="#243040"
+        android:strokeWidth="1.2" />
+    <path
+        android:pathData="M54,16 L54,92 M16,54 L92,54"
+        android:strokeColor="#1F2937"
+        android:strokeWidth="1" />
+
+    <!-- Radar sweep arm -->
+    <path
+        android:pathData="M54,54 L78.04,29.96"
+        android:strokeAlpha="0.8"
+        android:strokeColor="#38BDF8"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.8" />
+
+    <!-- Amber oscilloscope glow -->
+    <path
+        android:pathData="M16,56 L31,56 L37,43 L44,68 L52,32 L60,72 L67,46 L73,56 L92,56"
+        android:strokeColor="#4DF59E0B"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="6" />
+
+    <!-- Amber oscilloscope core wave -->
+    <path
+        android:pathData="M16,56 L31,56 L37,43 L44,68 L52,32 L60,72 L67,46 L73,56 L92,56"
+        android:strokeColor="#F59E0B"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.8" />
+
+    <!-- Peak and radar beacon dots -->
+    <path
+        android:fillColor="#FDE68A"
+        android:pathData="M52,29.5 A2.5,2.5 0 1,0 52,34.5 A2.5,2.5 0 1,0 52,29.5 Z" />
+    <path
+        android:fillColor="#7DD3FC"
+        android:pathData="M78.04,27.76 A2.2,2.2 0 1,0 78.04,32.16 A2.2,2.2 0 1,0 78.04,27.76 Z" />
+
+</vector>

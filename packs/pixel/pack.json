@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "id": "pixel",
+  "name": "像素剧场",
+  "description": "原创日式高精天台像素场景：380x238 GL_NEAREST 整数 8 倍锐利像素、Bayer 4x4 抖动天空与五时段调色板演进",
+  "version": "1.0.0",
+  "order": 5,
+  "variants": {
+    "dawn": {
+      "label": "拂晓",
+      "scene": "pixel_rooftop",
+      "sampling": "nearest",
+      "logical_size": [380, 238],
+      "params": { "uBg": "#36407A", "uInk": "#FFE8D6", "uAccent": "#F07A65", "uSub": "#464166" },
+      "extra": [0.0, 0.0, 0.0, 0.0],
+      "palette": [
+        "#36407A", "#68629E", "#C47E96", "#F5BC96",
+        "#A67C96", "#FFE8D6", "#464166", "#2E2C4A",
+        "#3F3B54", "#6F6882", "#B8A4AD", "#E3C5C8",
+        "#2B524E", "#5A9478", "#FFF0C7", "#F07A65"
+      ],
+      "grade": { "saturation": 1.0, "exposure": 0.0, "temperature": 0.0, "contrast": 1.0, "vignette": 0.0 },
+      "focus": [0.76, 0.22],
+      "colors": { "primary": "#C47E96", "secondary": "#F5BC96", "tertiary": "#68629E", "dark_theme": false, "dark_text": false },
+      "overlay": { "enabled": true, "style": "pixel", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "motion": { "plugged": ["clouds", "pinwheel", "foliage"] }
+    },
+    "day": {
+      "label": "晴空",
+      "scene": "pixel_rooftop",
+      "sampling": "nearest",
+      "logical_size": [380, 238],
+      "params": { "uBg": "#255DB8", "uInk": "#F7F4EA", "uAccent": "#E85D4A", "uSub": "#3B82D6" },
+      "extra": [1.0, 0.0, 0.0, 0.0],
+      "palette": [
+        "#255DB8", "#3B82D6", "#6CB4EB", "#B9E3F7",
+        "#8AB2D6", "#F7F4EA", "#4B6D94", "#334E73",
+        "#525C6E", "#8B95A6", "#CFD4DC", "#DCE8F2",
+        "#2C6B4F", "#65B86E", "#FFF7D6", "#E85D4A"
+      ],
+      "grade": { "saturation": 1.0, "exposure": 0.0, "temperature": 0.0, "contrast": 1.0, "vignette": 0.0 },
+      "focus": [0.76, 0.22],
+      "colors": { "primary": "#3B82D6", "secondary": "#6CB4EB", "tertiary": "#E85D4A", "dark_theme": false, "dark_text": false },
+      "overlay": { "enabled": true, "style": "pixel", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "motion": { "plugged": ["clouds", "pinwheel", "foliage"] }
+    },
+    "dusk": {
+      "label": "夕烧",
+      "scene": "pixel_rooftop",
+      "sampling": "nearest",
+      "logical_size": [380, 238],
+      "params": { "uBg": "#1E1D45", "uInk": "#FFD08A", "uAccent": "#F09B54", "uSub": "#4D2C66" },
+      "extra": [2.0, 0.35, 1.0, 0.0],
+      "palette": [
+        "#1E1D45", "#4D2C66", "#B04A60", "#F09B54",
+        "#7D3E63", "#FFD08A", "#2C2245", "#1A1633",
+        "#242038", "#483E5C", "#8A6D7E", "#C4959C",
+        "#1F3D3B", "#4B755E", "#FFE07D", "#F26B4E"
+      ],
+      "grade": { "saturation": 1.0, "exposure": 0.0, "temperature": 0.0, "contrast": 1.0, "vignette": 0.0 },
+      "focus": [0.76, 0.22],
+      "colors": { "primary": "#B04A60", "secondary": "#F09B54", "tertiary": "#FFE07D", "dark_theme": true, "dark_text": false },
+      "overlay": { "enabled": true, "style": "pixel", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "motion": { "plugged": ["clouds", "pinwheel", "foliage", "windows"] }
+    },
+    "night": {
+      "label": "星夜",
+      "scene": "pixel_rooftop",
+      "sampling": "nearest",
+      "logical_size": [380, 238],
+      "params": { "uBg": "#090E1F", "uInk": "#6B86B0", "uAccent": "#F7D98C", "uSub": "#1E2F54" },
+      "extra": [3.0, 1.0, 1.0, 0.0],
+      "palette": [
+        "#090E1F", "#121C38", "#1E2F54", "#2E4570",
+        "#1F3154", "#6B86B0", "#131C33", "#0C1224",
+        "#101524", "#232C42", "#475675", "#7C93BA",
+        "#132929", "#28524D", "#F7D98C", "#E86A58"
+      ],
+      "grade": { "saturation": 1.0, "exposure": 0.0, "temperature": 0.0, "contrast": 1.0, "vignette": 0.0 },
+      "focus": [0.76, 0.22],
+      "colors": { "primary": "#1E2F54", "secondary": "#6B86B0", "tertiary": "#F7D98C", "dark_theme": true, "dark_text": false },
+      "overlay": { "enabled": true, "style": "pixel", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "motion": { "plugged": ["clouds", "pinwheel", "foliage", "stars", "windows"] }
+    },
+    "shadow": {
+      "label": "影时间 00:00",
+      "scene": "pixel_rooftop",
+      "sampling": "nearest",
+      "logical_size": [380, 238],
+      "params": { "uBg": "#05120F", "uInk": "#4AA894", "uAccent": "#C7F578", "uSub": "#153D34" },
+      "extra": [4.0, 1.0, 1.0, 1.0],
+      "palette": [
+        "#05120F", "#0B241E", "#153D34", "#245C4E",
+        "#143830", "#4AA894", "#0C211C", "#071713",
+        "#091A16", "#18332C", "#356659", "#69C9B2",
+        "#0D2E24", "#2E785E", "#C7F578", "#5CE6C8"
+      ],
+      "grade": { "saturation": 1.0, "exposure": 0.0, "temperature": 0.0, "contrast": 1.0, "vignette": 0.0 },
+      "focus": [0.76, 0.22],
+      "colors": { "primary": "#245C4E", "secondary": "#4AA894", "tertiary": "#C7F578", "dark_theme": true, "dark_text": false },
+      "overlay": { "enabled": true, "style": "pixel", "anchor": "bottom-left", "items": ["time", "date", "battery", "tag"] },
+      "motion": { "plugged": ["clouds", "pinwheel", "foliage", "stars", "windows"] }
+    }
+  }
+}

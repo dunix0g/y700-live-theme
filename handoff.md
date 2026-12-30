@@ -1,11 +1,17 @@
 # Y700 Live Theme 交接与进度手册
 
-> **最后更新**：2026-12-30（`v1.1.0` 全机莫奈色系与桌面图标实时重着色升级完成并通过三组跨色系真机实拍验收，已在 Y700 Gen 4 真机常驻运行）
+> **最后更新**：2026-12-30（`v1.2.0` 横屏双栏精密工程驾驶舱主控台 + `v1.1.0` 全机莫奈联动升级均已通过 Y700 Gen 4 真机实拍验收，现已在真机常驻运行）
 
-## 1. 当前交付状态（阶段 1 + `v1.1.0` 完工）
+## 1. 当前交付状态（阶段 1 + `v1.1.0` + `v1.2.0` 完工）
 
 - **公开仓库**：`https://github.com/dunix0g/y700-live-theme`（`main` 分支，MIT 许可证，已通过安全三门禁与 GitHub Actions 全绿签名构建）。
-- **当前真机版本（`v1.1.0` · `versionCode = 3`）**：
+- **当前真机版本（`v1.2.0` · `versionCode = 4`）**：
+  - **CI 构建与签名产物**：代码提交 `37daacb`，GitHub Actions Run `52697137534`（1m55s 全绿：Python 安全与 12/12 单测 + Gradle JVM 单测含 `MonetPaletteDeriver` + `lintDebug` 0 错误 + `assembleRelease` + `apksigner` v2 通过），签名 APK 落盘 `dist/latest.apk`（`2,412,049` 字节，`sha256: c2acfaa0a86b43cc70269bc65d7ec33ecb63b45a6525dbab321c7a7f9eb6b022`），已通过 `y700-ctl apk-install y700-live/dist/latest.apk` 热更新安装。
+  - **Stitch `design-to-code` 横屏双栏精密驾驶舱（`SwitcherActivity.kt`）**：
+    - 对齐 Stitch 项目 `1664015331243250459` 的 `DESIGN.md` 暗色曜石色板与精修 Option 1 架构，100% 零 AndroidX 原生 View 实现，横屏 `4:8` 双栏一屏直达、竖屏/分屏通过 `onConfigurationChanged` 自动回退单列；
+    - 顶栏集成双电源状态胶囊（`PLUGGED` / `ECO · 0 FPS`）、实时引擎遥测与 4 枚快捷按钮；左栏紧凑叠放「调度策略与开关」「实时调色微调覆写」与「莫奈色系与桌面联动预览」（由纯 Kotlin `MonetPaletteDeriver` 驱动 5 色块、无日期迷你 HUD、4 枚矢量线性图标及 `Slot 6+` 诊断尾行）；右栏为 5 大包自定义矢量插画矩阵 + 3×3 画廊原画真机缩略图矩阵（`LruCache` + 后台低采样率解码）；
+    - 真机实拍 `v12_switcher_cockpit_twilight.png` 与 `v12_switcher_cockpit_cmf.png` 验证：`3040×1904` 一屏完整无底部裁切，点击 `暗夜波谱` 瞬间莫奈预览卡实时切换为 `CMF · ColorSpec 2026` 暖琥珀 5 色块与深琥珀棕底线性图标，9 幅本地画师原画微缩图全部正常加载。
+- **`v1.1.0` 全机莫奈联动基础（`versionCode = 3`，已包含于 `v1.2.0`）**：
   - **CI 构建与签名产物**：代码提交 `290c9a7`，GitHub Actions Run `52688374407`（2m3s 全绿：`check_public_safety` + `validate_packs` + Python `12/12` + Gradle `test` + `lintDebug` + `assembleRelease` + `apksigner` v2 通过），签名 APK 落盘 `dist/latest.apk`（`2,380,093` 字节，`sha256: 4169d0db58ed642048ff7540903d04f07e1bacbbed815fbf4c744d1192461109`），已通过 `y700-ctl apk-install y700-live/dist/latest.apk` 热更新安装并完成 5 包 / 9 原画增量同步。
   - **R1 `MonetProfile` 与 ColorBlendr 显式广播**：5 套公开主题包及 9 张私人画师原画全部补齐 `monet` 区块（`telemetry:night` 主色从低饱和灰 `#2A2C31` 升级为 `#E8A23A` + `CMF` / `background_saturation=18`；`tactical:night` 使用 `CMF` / `background_saturation=12`）；`ColorBlendrBroadcaster` 在 `onCreate` 与转场落定（仅 `!isPreview`）发送显式广播 `com.drdisagree.colorblendr.action.APPLY_CONFIG`（`setPackage("com.drdisagree.colorblendr")`，extra `"config"` JSON），同时向回环桥 `/events` 上报 `dark_theme` 与 `monet`。
   - **R2 左下角 HUD 精简**：保留全部 5 套包 `overlay.enabled: true`、`anchor: "bottom-left"`（避让 Y700 主屏右侧 2×4 应用图标列），仅精简掉与左上角 `Smartspacer` 重复的 `"date"` 项（`items: ["time", "battery", "tag"]`）。

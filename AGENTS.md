@@ -12,6 +12,10 @@
     - **R3/R4 回环桥重试与冷却优化**：维持 `ztool-reload-ui launcher-icons`、`4.5s` 去抖、`on_status_update` 与严格 **Fail-Closed** 前台/锁屏门禁 `(keyguard is False) and (focus_pkg in ALLOWED_FOCUS_PKGS)`；冷却调整为手动 `10s` / 自动 `300s`，新增 `10s` `_retry_timer` 主动重试队列、`monet.seed` 读取与可选 `ui-night` 探测（Python 单测 `12/12` 通过）。
     - **R5 WebGL2 莫奈桌面模拟器**：预览台新增 `deriveMonetPalette` 与可开关 `#launcher-sim-overlay`（1:1 模拟 Y700 主屏布局，`?selftest=1` 仍为 `24/24` 通过）。
     - **真机三组跨色系实拍验证（亮屏实时生效）**：`pixel:dusk`（`EXPRESSIVE` `#B04A60` → 图标底 `#13353A` / 线条 `#FFD5DA`）→ `telemetry:night`（`CMF` `#E8A23A` → 图标底 `#4B2E00` / 线条 `#FFD7A7`）→ 恢复 `gallery:twilight / original_twilight_street`（`EXPRESSIVE` `#8A56AC` → 图标底 `#223523` / 线条 `#F2D6FF`），均已通过 `y700-ctl theme-status` 与主屏截图像素采样核验。
+  - **`v1.2.0` 主控台横屏双栏驾驶舱重设计（`versionCode = 4`，commit `37daacb`，CI Run `52697137534`，APK SHA-256 `c2acfaa0a86b43cc70269bc65d7ec33ecb63b45a6525dbab321c7a7f9eb6b022`）**：
+    - 基于 Stitch 设计系统（项目 `1664015331243250459` · `DESIGN.md` 暗色曜石工程色板 + Option 1 精修方案）零 AndroidX 重构 `SwitcherActivity.kt`，横屏呈现 `4:8` 双栏精密驾驶舱（竖屏/窄分屏自动切回单列并支持 `onConfigurationChanged` 热适配）；
+    - 新增纯 Kotlin `core/MonetPaletteDeriver.kt` 与 JVM 单测，驱动左栏底部「莫奈色系与桌面联动预览」实时随当前主题/原画更新 5 色块（`Seed`/`Primary`/`Secondary`/`Tertiary`/`Surface`）、无日期 HUD 迷你条与 4 枚矢量线性图标，并在底行内置 `Slot 6+` 诊断状态；
+    - 右栏展示 5 列矢量主题插画包矩阵与 3×3 画廊原画缩略图矩阵（后台 `LruCache` 异步微缩解码本地 9 张原画），真机 `3040×1904` 实拍（`v12_switcher_cockpit_twilight.png` & `v12_switcher_cockpit_cmf.png`）确认一屏完整零裁切且实时联动准确。
 - **ColorBlendr 宿主四项前置条件（已实机就位，换机/重装后需保持）**：
   1. `Settings → Advanced → Tasker integration`：**开启**；
   2. `Settings → Advanced → Update colors on screen off`：**关闭**（确保亮屏即时重编 Fabricated Overlay）；

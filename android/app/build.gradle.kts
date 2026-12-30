@@ -17,8 +17,8 @@ android {
         applicationId = "local.y700.livetheme"
         minSdk = 34
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.3.1"
+        versionCode = 7
+        versionName = "1.3.2"
     }
 
     buildFeatures {
@@ -49,7 +49,12 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             signingConfig = if (keystoreFile != null) {
                 signingConfigs.getByName("release")
             } else {

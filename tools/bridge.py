@@ -30,7 +30,7 @@ MAX_POST_BYTES = 4096
 
 CTL_BIN = "/usr/local/bin/y700-ctl"
 CMD_APP_FOCUS = (CTL_BIN, "app-focus")
-CMD_RELOAD_LAUNCHER = (CTL_BIN, "ztool-reload-ui", "launcher")
+CMD_RELOAD_LAUNCHER = (CTL_BIN, "ztool-reload-ui", "launcher-icons")
 RELOAD_TIMEOUT_SEC = 30.0
 APP_FOCUS_TIMEOUT_SEC = 10.0
 
@@ -200,7 +200,7 @@ class IconReloadCoordinator:
         *,
         clock: Callable[[], float] = time.monotonic,
         ctl_runner: Callable[[list[str], float], Any] | None = None,
-        debounce_sec: float = 2.0,
+        debounce_sec: float = 4.5,
         manual_cooldown_sec: float = 120.0,
         auto_cooldown_sec: float = 600.0,
         logger: Callable[[str], None] | None = None,

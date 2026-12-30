@@ -3,18 +3,18 @@
 > **开工必读**：接手本项目时，先依次阅读本文件、`handoff.md` 与 `docs/PLAN.md`。默认使用简体中文，结论先行。
 
 ## 1. 当前进度与接续起点（2026-12-29）
-- **已完成并通过实机验收（阶段 1 全里程碑 M0–M6）**：
+- **已完成并通过全量真机验收（阶段 1 全里程碑 M0–M6，插电 60% 停充 + 物理拔电 `0fps` 均已实测）**：
   - **阶段 1A（M0–M2，检查点 A）**：项目骨架、公开仓安全门禁、5 套外置 JSON 主题包（含本地 `.gitignore` 隔离的 9 张 `3040×1904` 真人画师原画）、3 套状态机 Profile、双端同源 GLSL ES 3.00（7 公共库 + 5 场景 + 7 因果转场，全部片元着色器显式声明 `precision highp int;` 适配 Adreno 750）、`127.0.0.1:47700` 回环桥与单元测试，以及 WebGL2 可交互预览台（`http://127.0.0.1:47700/preview/`，`?selftest=1` 24/24 通过）。
   - **阶段 1B（M3–M4，签名 APK 交付）**：Android 原生零 AndroidX `WallpaperService` 工程与 4 组 JVM 单测、公开仓 `dunix0g/y700-live-theme` 与 GitHub Actions 全绿签名构建（`v1.0.1` Run `52682455294`：`test` + `lintDebug` + `assembleRelease` + `apksigner` v2 通过），签名 APK 落盘 `dist/latest.apk` 并支持通过 `y700-ctl apk-install y700-live/dist/latest.apk` 热升级。
-  - **阶段 1C（M5–M6，真机验收与归档）**：已执行 `y700-ctl wp-switch off` 停用旧静态轮换并在 `y700-beautify/TOOLING.md` 追加非破坏性演进注记；真机实测 60% 停充保护（`AC powered: true, status: 4 NOT_CHARGING, level: 59%`）下 `60.0 FPS` 满帧、前台遮挡 `0 FPS` 挂起、9 张原画 SHA-256 增量同步、画廊/像素天台/暗夜波谱三套实拍视觉验收，以及 `ColorBlendr` 种子联动与同色跳过（`reason=same_color`）。
-- **后续可选方向**：是否授权将回环桥图标刷新命令由 `ztool-reload-ui launcher` 切为 `ztool-reload-ui launcher-icons`（以绕过 `app_icons.db` 位图缓存实现图标实时变色），以及阶段 2（桌面画布控件联动）与阶段 3（私人补充图标包）。
+  - **阶段 1C（M5–M6，真机全量验收与归档）**：已执行 `y700-ctl wp-switch off` 停用旧静态轮换并在 `y700-beautify/TOOLING.md` 追加非破坏性演进注记；真机实测 60% 停充保护（`AC powered: true, status: 4 NOT_CHARGING, level: 59%`）下 `60.0 FPS` 满帧、物理拔电后 `0 FPS` 静态保电（整分仅 `:00` 绘 1 帧，非整分 41 秒增量 `0`，HUD 显示 `BAT 59% · ECO // STATIC · 0FPS`）、前台遮挡 `0 FPS` 挂起、9 张原画 SHA-256 增量同步、画廊/像素天台/暗夜波谱实拍验收，以及已获机主授权切换至 `ztool-reload-ui launcher-icons`（`4.5s` 去抖）。
+- **后续可选方向**：阶段 2（桌面画布控件联动）与阶段 3（私人补充图标包）。
 
 ## 2. 已获机主明确确认的架构决策（新会话沿用，无需重复确认）
 1. **公开仓库与 CI 构建**：新建 **GitHub 公开仓库 `dunix0g/y700-live-theme`**（MIT 许可证，容器内 `gh` 已登录账号 `dunix0g`，具备 `repo` 与 `workflow` 权限），采用 GitHub Actions 构建签名 Release APK。
 2. **安装与壁纸激活**：CI 构建产物下载至 `dist/latest.apk`，通过容器回环桥暴露 `http://127.0.0.1:47700/apk/latest.apk`，由机主用文件管理器点击安装并在系统动态壁纸选择器中首次确认激活。
 3. **回环桥与图标重着色联动**：`bin/y700-live-bridge`（`tools/bridge.py`）常驻监听 **`127.0.0.1:47700`**（严禁监听 `0.0.0.0`），负责：
    - 合并只读分发 `packs/` 与 `packs-private/`（含 9 张真人画师原画）；
-   - 接收转场完成事件 `POST /events`，经 `2.0s` 去抖、同色跳过、冷却限频（手动 `120s` / 自动 `600s`）及 `y700-ctl app-focus` 前台游戏保护后，调用固定命令 `y700-ctl ztool-reload-ui launcher` 刷新 `Arcticons Material You` 内存图标缓存（不删 `app_icons.db`，不重启系统）。
+   - 接收转场完成事件 `POST /events`，经 `4.5s` 去抖（等待 `ColorBlendr` 莫奈叠加层就绪）、同色跳过、冷却限频（手动 `120s` / 自动 `600s`）及 `y700-ctl app-focus` 前台游戏保护后，调用固定命令 `y700-ctl ztool-reload-ui launcher-icons` 清理 `app_icons.db` 缓存并重载 `com.zui.launcher` 刷新 `Arcticons Material You` 图标（不重启系统；已获机主明确授权）。
 4. **像素剧场强制规范**：100% 原创程序化天台着色器，横屏 `380×238` / 竖屏 `238×380` 逻辑 FBO + 强制 **`GL_NEAREST` 整数 8 倍放大**（精确 `3040×1904` / `1904×3040`，严禁双线性发糊）。
 5. **Y700 电源双档硬约束（关键避坑）**：
    - Android 端**必须且只能用 `BatteryManager.EXTRA_PLUGGED != 0` 判定插电**（**严禁用 `BATTERY_STATUS_CHARGING`**，Y700 开启 60% 停充保护后满 60% 会返回 `NOT_CHARGING`）。

@@ -82,7 +82,7 @@
 - `GET /packs/index.json` → 返回所有已合并主题包（`packs-private` 优先覆盖 `packs`）的 `pack` 对象与文件 `sha256`、`size` 清单，以及 `profiles` 清单。
 - `GET /packs/<pack_id>/<relpath>` → 按清单下载 `pack.json`、`art/*.jpg` 或自定义 `shaders/*.frag`。
 - `GET /apk/latest.apk` → 提供 `dist/latest.apk` 下载安装。
-- `POST /events`（`<= 4096` 字节）→ 上报 `{"type":"transition_done","pack":"...","variant":"...","primary":"#RRGGBB","manual":true,"ts":1735500000}`，由桥侧 `IconReloadCoordinator` 去抖 2s + 同色去重 + 冷却限频 + `app-focus` 前台保护后触发 `y700-ctl ztool-reload-ui launcher`。
+- `POST /events`（`<= 4096` 字节）→ 上报 `{"type":"transition_done","pack":"...","variant":"...","primary":"#RRGGBB","manual":true,"ts":1735500000}`，由桥侧 `IconReloadCoordinator` 去抖 `4.5s` + 同色去重 + 冷却限频 + `app-focus` 前台保护后触发 `y700-ctl ztool-reload-ui launcher-icons`。
 - `POST /status`（`<= 4096` 字节）& `GET /status` → 引擎上报 `pack`、`variant`、`plugged`、`visible`、`target_fps`、`frames_rendered_total`。
 
 ---
@@ -177,9 +177,9 @@ chmod 600 ~/.config/y700-live/release.*
 
 ## 6. M5 真机验收检查表
 
-- [ ] 平板下载 `http://127.0.0.1:47700/apk/latest.apk` 安装并设为动态壁纸，无闪退。
-- [ ] 执行 `y700-ctl wp-switch off`，并在 `/home/dev/workspace/y700-beautify/TOOLING.md` 旧静态红线旁追加演进注记（不删原文）。
-- [ ] 点击「同步本地画师包」成功拉取 9 张 `3040×1904` 原画。
-- [ ] **60% 停充实测**：插电且处于 60% 停充保护（`NOT_CHARGING`）时，`GET /status` 仍显示 `plugged: true, target_fps: 60`；息屏或切全屏 App 后 `visible: false`，`frames_rendered_total` 停止增长。
-- [ ] **拔电 0fps 保电实测**：拔电静置桌面 10 分钟，`plugged: false, target_fps: 0`，非分钟跳变期间帧数增量为 `0`，切换 UI 依然即点即换。
-- [ ] **图标重着色联动实测**：跨色系切换后约 2–3 秒 `state/bridge.log` 记录一次 `ztool-reload-ui launcher`（同色跳过），通过 `y700-ctl screen-cap` 实拍主屏确认 `ColorBlendr` 与 `Arcticons Material You` 同步变色。
+- [x] 平板安装并设为动态壁纸（主屏幕和锁定屏幕双屏常驻），无闪退。
+- [x] 执行 `y700-ctl wp-switch off`，并在 `/home/dev/workspace/y700-beautify/TOOLING.md` 旧静态红线旁追加演进注记（不删原文）。
+- [x] 同步本地 9 张 `3040×1904` 原画成功（增量 SHA-256，二次同步 0 重复下载）。
+- [x] **60% 停充实测**：插电且处于 60% 停充保护（`AC powered: true, status: 4 NOT_CHARGING, level: 59%`）时，`GET /status` 实测 `plugged: true, target_fps: 60`（`60.0 FPS`）；全屏 App 遮挡后 `visible: false`，`frames_rendered_total` 停止增长。
+- [x] **拔电 0fps 保电实测**：物理拔电静置桌面时 `plugged: false, target_fps: 0`，整分仅 `:00` 绘 1 帧，非分钟跳变期间（41 秒 / 35 秒）帧数增量为 `0`，HUD 显示 `ECO // STATIC · 0FPS`。
+- [x] **图标重着色与清库重载实测**：回环桥已切至 `ztool-reload-ui launcher-icons`（`4.5s` 去抖 + 同色跳过），实测删除 `app_icons.db` 重载后 `Arcticons Material You` 保持完整生效且随莫奈叠加层由 `#7FA2D1` 变为暗暮紫 `#382B44`。

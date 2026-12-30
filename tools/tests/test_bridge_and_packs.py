@@ -316,7 +316,7 @@ class IconReloadCoordinatorTest(unittest.TestCase):
             self.assertEqual(state["last_reason"], "reloaded")
             reloads = ctl.reload_calls()
             self.assertEqual(len(reloads), 1)
-            self.assertEqual(reloads[0][0], ["/usr/local/bin/y700-ctl", "ztool-reload-ui", "launcher"])
+            self.assertEqual(reloads[0][0], ["/usr/local/bin/y700-ctl", "ztool-reload-ui", "launcher-icons"])
             self.assertEqual(reloads[0][1], 30.0)
         finally:
             coord.shutdown()
@@ -421,7 +421,7 @@ class IconReloadCoordinatorTest(unittest.TestCase):
             self.assertEqual(state["last_reason"], "reloaded")
             reloads = ctl.reload_calls()
             self.assertEqual(len(reloads), 1)
-            self.assertEqual(reloads[0][0], ["/usr/local/bin/y700-ctl", "ztool-reload-ui", "launcher"])
+            self.assertEqual(reloads[0][0], ["/usr/local/bin/y700-ctl", "ztool-reload-ui", "launcher-icons"])
         finally:
             coord.shutdown()
 

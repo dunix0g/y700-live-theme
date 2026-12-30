@@ -42,4 +42,20 @@ class MonetPaletteDeriverTest {
             luminance(expressive.ad2BladeArgb) > 0.80,
         )
     }
+
+    @Test
+    fun daylightThemeKeepsLuminousDarkStudioAccentContrast() {
+        val twilightLight = MonetPaletteDeriver.derive(
+            monet = MonetProfile(seed = "#8A56AC", style = "EXPRESSIVE", accentSaturation = 115, backgroundSaturation = 90),
+            colors = MonetColors("#8A56AC", "#F59E0B", "#7BD0FF", darkTheme = false, darkText = true),
+        )
+        assertTrue(
+            "studioPrimaryArgb must stay luminous on darkTheme=false packs",
+            luminance(twilightLight.studioPrimaryArgb) > 0.50,
+        )
+        assertTrue(
+            "studioPrimaryArgb and onPrimaryArgb must have strong contrast",
+            luminance(twilightLight.studioPrimaryArgb) - luminance(twilightLight.onPrimaryArgb) > 0.45,
+        )
+    }
 }

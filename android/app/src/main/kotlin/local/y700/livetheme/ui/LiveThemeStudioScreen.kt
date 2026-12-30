@@ -57,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -179,12 +180,12 @@ fun LiveThemeStudioScreen(
                 BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
                 ) {
                     val isWide = maxWidth >= 720.dp && maxWidth > maxHeight
                     Column(
                         modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         StudioHeaderBar(
                             state = state,
@@ -201,13 +202,13 @@ fun LiveThemeStudioScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .weight(1f),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 Column(
                                     modifier = Modifier
-                                        .weight(4.35f)
+                                        .weight(4.3f)
                                         .verticalScroll(rememberScrollState()),
-                                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     ScheduleControlCard(
                                         state = state,
@@ -230,9 +231,9 @@ fun LiveThemeStudioScreen(
 
                                 Column(
                                     modifier = Modifier
-                                        .weight(7.65f)
+                                        .weight(7.7f)
                                         .verticalScroll(rememberScrollState()),
-                                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     ThemeEnginesCard(
                                         packs = state.packs,
@@ -411,7 +412,7 @@ private fun StudioHeaderBar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = 14.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -420,7 +421,7 @@ private fun StudioHeaderBar(
                     quartzFill = Color(state.derivedMonet.ad2QuartzFillArgb),
                     quartzRim = Color(state.derivedMonet.ad2QuartzRimArgb),
                     core = Color(state.derivedMonet.ad2CoreArgb),
-                    modifier = Modifier.size(34.dp),
+                    modifier = Modifier.size(30.dp),
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Row(
@@ -542,7 +543,7 @@ private fun HeaderActionButtons(
     onOpenWallpaperPicker: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    val compactPad = PaddingValues(horizontal = 13.dp, vertical = 8.dp)
+    val compactPad = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
 
     FilledTonalButton(
         onClick = onEnterPeek,
@@ -609,8 +610,8 @@ private fun ScheduleControlCard(
         color = cs.surfaceContainer.copy(alpha = 0.92f),
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -664,11 +665,11 @@ private fun ScheduleControlCard(
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 for (profile in state.profiles) {
                     val selected = profile.id == state.profileId
                     val corner by animateDpAsState(
-                        targetValue = if (selected) 20.dp else 14.dp,
+                        targetValue = if (selected) 18.dp else 12.dp,
                         animationSpec = tween(220),
                         label = "profile_corner",
                     )
@@ -689,7 +690,7 @@ private fun ScheduleControlCard(
                         color = bgColor,
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
@@ -749,13 +750,15 @@ private fun StudioSwitchRow(
 ) {
     val cs = MaterialTheme.colorScheme
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(28.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             color = cs.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -764,6 +767,7 @@ private fun StudioSwitchRow(
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
+            modifier = Modifier.scale(0.80f),
         )
     }
 }
@@ -781,8 +785,8 @@ private fun ColorGradingCard(
         color = cs.surfaceContainer.copy(alpha = 0.92f),
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -866,7 +870,7 @@ private fun GradeSliderRow(
             valueRange = valueRange,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(28.dp),
+                .height(22.dp),
             colors = SliderDefaults.colors(
                 thumbColor = accentColor,
                 activeTrackColor = accentColor,
@@ -908,8 +912,8 @@ private fun MonetLinkageCard(
 
     val swatches = listOf(
         "Seed" to Color(derived.seedArgb),
-        "Primary" to Color(derived.primaryArgb),
-        "Second" to Color(derived.secondaryArgb),
+        "Primary" to Color(derived.studioPrimaryArgb),
+        "Second" to Color(derived.studioSecondaryArgb),
         "Core" to Color(derived.ad2CoreArgb),
         "Surface" to Color(derived.surfaceContainerArgb),
     )
@@ -920,8 +924,8 @@ private fun MonetLinkageCard(
         color = cs.surfaceContainer.copy(alpha = 0.92f),
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -969,7 +973,7 @@ private fun MonetLinkageCard(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(18.dp)
+                                .height(14.dp)
                                 .clip(shape)
                                 .background(animatedSwatch),
                         )
@@ -999,7 +1003,7 @@ private fun MonetLinkageCard(
                             ),
                         ),
                     )
-                    .padding(horizontal = 10.dp, vertical = 9.dp),
+                    .padding(horizontal = 9.dp, vertical = 6.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1014,7 +1018,7 @@ private fun MonetLinkageCard(
                             text = "$timeText · ${if (snap.plugged) "CHG" else "BAT"} ${snap.batteryPct}%\n$hudMode",
                             style = MaterialTheme.typography.labelSmall,
                             color = Color(0xFFF0EDF7),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp),
                         )
                     }
                     Ad2MiniIconsPreview(
@@ -1022,7 +1026,7 @@ private fun MonetLinkageCard(
                         quartzFill = Color(derived.ad2QuartzFillArgb),
                         quartzRim = Color(derived.ad2QuartzRimArgb),
                         core = Color(derived.ad2CoreArgb),
-                        iconSize = 27.dp,
+                        iconSize = 24.dp,
                     )
                 }
             }
@@ -1076,8 +1080,8 @@ private fun ThemeEnginesCard(
         color = cs.surfaceContainer.copy(alpha = 0.92f),
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1165,15 +1169,15 @@ private fun PackEngineTile(
         border = if (isActivePack) BorderStroke(1.8.dp, cs.primary) else null,
     ) {
         Column(
-            modifier = Modifier.padding(9.dp),
-            verticalArrangement = Arrangement.spacedBy(7.dp),
+            modifier = Modifier.padding(7.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             PackSceneBanner(
                 packId = pack.id,
                 firstVariant = firstVariant,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
+                    .height(36.dp),
             )
 
             Row(
@@ -1205,8 +1209,8 @@ private fun PackEngineTile(
             }
 
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                verticalArrangement = Arrangement.spacedBy(5.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 for (variant in pack.variants.values) {
                     val selected = isActivePack && currentSpec.variantId == variant.id
@@ -1230,7 +1234,7 @@ private fun PackEngineTile(
                             ),
                             color = if (selected) cs.onPrimary else cs.onSurfaceVariant,
                             maxLines = 1,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.5.dp),
                         )
                     }
                 }
@@ -1262,8 +1266,8 @@ private fun ArtworksGalleryCard(
         color = cs.surfaceContainer.copy(alpha = 0.92f),
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1307,11 +1311,11 @@ private fun ArtworksGalleryCard(
                 }
             } else {
                 val rows = artworks.chunked(columns)
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     for (rowItems in rows) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(7.dp),
                         ) {
                             for (c in 0 until columns) {
                                 if (c < rowItems.size) {
@@ -1369,7 +1373,7 @@ private fun ArtworkVisualTile(
 
     Surface(
         onClick = onClick,
-        modifier = modifier.height(106.dp),
+        modifier = modifier.height(76.dp),
         shape = RoundedCornerShape(corner),
         color = cs.surfaceContainerHigh,
         border = if (selected) BorderStroke(2.dp, cs.primary) else null,

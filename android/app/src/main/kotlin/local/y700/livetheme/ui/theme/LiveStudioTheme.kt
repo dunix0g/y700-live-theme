@@ -97,15 +97,15 @@ fun LiveStudioTheme(
     val base = dynamicDarkColorScheme(LocalContext.current)
     val scheme: ColorScheme = if (derived != null) {
         base.copy(
-            primary = animColor(Color(derived.primaryArgb)),
+            primary = animColor(Color(derived.studioPrimaryArgb)),
             onPrimary = animColor(Color(derived.onPrimaryArgb)),
             primaryContainer = animColor(Color(derived.primaryContainerArgb)),
             onPrimaryContainer = animColor(Color(derived.onPrimaryContainerArgb)),
-            secondary = animColor(Color(derived.secondaryArgb)),
+            secondary = animColor(Color(derived.studioSecondaryArgb)),
             onSecondary = animColor(Color(derived.onSecondaryArgb)),
             secondaryContainer = animColor(Color(derived.secondaryContainerArgb)),
             onSecondaryContainer = animColor(Color(derived.onSecondaryContainerArgb)),
-            tertiary = animColor(Color(derived.tertiaryArgb)),
+            tertiary = animColor(Color(derived.studioTertiaryArgb)),
             onTertiary = animColor(Color(derived.onTertiaryArgb)),
             tertiaryContainer = animColor(Color(derived.tertiaryContainerArgb)),
             onTertiaryContainer = animColor(Color(derived.onTertiaryContainerArgb)),

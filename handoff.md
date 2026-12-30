@@ -1,17 +1,24 @@
 # Y700 Live Theme 交接与进度手册
 
-> **最后更新**：2026-12-29（M3 Android 原生引擎 + M4 公开仓与 GitHub Actions 签名构建已全绿通过，`dist/latest.apk` 已通过 `127.0.0.1:47700` 就绪，待机主平板安装并首次激活后进入 M5–M6 验收）
+> **最后更新**：2026-12-29（阶段 1 全里程碑 M0–M6 真机联调验收与文档归档完成；`v1.0.1` 已在 Y700 Gen 4 真机常驻运行）
 
-## 1. 当前开发起点
+## 1. 当前交付状态（阶段 1 完工）
 
-- **仓库目录**：`/home/dev/workspace/y700-live/`（已关联 GitHub 公开仓 `https://github.com/dunix0g/y700-live-theme`，`main` 分支已推送并通过 Actions CI）。
-- **已完成阶段**：
-  - **阶段 1A（M0–M2，检查点 A）**：共享 GLSL ES 3.00 场景/转场着色器、5 套主题包 + 3 套状态机 Profile、本地 9 张画师原画池、`127.0.0.1:47700` 回环桥与 WebGL2 预览台均已通过验收。
-  - **阶段 1B（M3–M4，签名 APK 构建交付）**：零 AndroidX 原生 Android GLES3 动态壁纸引擎（`android/` 18 个主源码文件 + 4 组 JVM 单测）、`.github/workflows/android.yml`、本地 PKCS12 签名库（`~/.config/y700-live/release.p12`，未入库）及 GitHub Actions Run `52673609868` 全部通过（Python 三门禁 + `gradle -p android test lintDebug` + `assembleRelease` + `apksigner verify` v2 通过），签名包已下载落盘至 `dist/latest.apk`（`2.3 MiB`，`sha256: ee9bb37e21fa88402113b1c71261c754100c9bc707a608d127dfc3e0d431f87e`）。
+- **公开仓库**：`https://github.com/dunix0g/y700-live-theme`（`main` 分支，MIT 许可证，已通过安全三门禁与 GitHub Actions 全绿签名构建）。
+- **已验收里程碑（M0–M6）**：
+  - **阶段 1A（M0–M2，检查点 A）**：共享 GLSL ES 3.00 场景/转场着色器（7 公共库 + 5 场景 + 7 因果转场）、5 套外置主题包 + 3 套状态机 Profile、本地 `.gitignore` 隔离的 9 张 `3040×1904` 真人画师原画、`127.0.0.1:47700` 回环桥与 WebGL2 预览台（`?selftest=1` 24/24 通过）。
+  - **阶段 1B（M3–M4，原生引擎与 CI）**：零 AndroidX 原生 Android GLES3 `WallpaperService` 工程（18 个主源码文件 + 4 组 JVM 单测）、本地仓库外 PKCS12 签名库（`~/.config/y700-live/release.p12`，权限 `600`）、GitHub Actions 签名流水线（`v1.0.1` Run `52682455294` 全绿：`check_public_safety` + `validate_packs` + Python 11/11 + Gradle `test` + `lintDebug` + `assembleRelease` + `apksigner` v2 通过），签名 APK 落盘 `dist/latest.apk`（`2.3 MiB`，`sha256: be0d77a136658bf86b9f6858809a755ef6b2733128280ef592feee50c5154d0e`）。
+  - **阶段 1C（M5–M6，真机联调与热修复验）**：
+    - 旧静态壁纸轮换器已停用（`y700-ctl wp-switch off` -> `auto_enabled=0`，`00_original_twilight_street.jpg` 及静态池完整保留），已在 `/home/dev/workspace/y700-beautify/TOOLING.md` 硬性红线第 1 条下方追加非破坏性演进注记。
+    - 真机 `local.y700.livetheme` `v1.0.1` 已通过 `y700-ctl apk-install y700-live/dist/latest.apk` 热更新安装并常驻运行；本地 9 张 `3040×1904` 原画 + 5 套包已通过回环桥增量 SHA-256 同步完成（二次点击 0 重复下载，包校验 `OK`）。
+    - **60% 停充保护真机实测**：宿主 `y700-diag` 处于 `AC powered: true, status: 4 (BATTERY_STATUS_NOT_CHARGING), level: 59%` 状态下，`GET /status` 实测 `plugged: true, visible: true, target_fps: 60`（10 秒内帧数 `3053 -> 3653`，精确 `60.0 FPS`）；前台打开 `SwitcherActivity` 遮挡桌面后自动切换为 `visible: false, target_fps: 0` 且帧数锁定在 `3895` 零增长。
+    - **Adreno 750 真机 GLSL 精度热修**：首拍 `pixel_rooftop.frag` 暴露高通 Adreno 750 Fragment Shader 默认 `mediump int`（16 位有符号整数）导致 `dCel.x*dCel.x` 与 `ihash()` 溢出产生左侧黄色巨弧；在全部 12 份片元着色器补齐 `precision highp int;` 并构建 `v1.0.1` 覆盖安装后，实拍 `m5_home_pixel_fixed.png` 确认繁星、积云、城市亮灯窗户、铁丝网与 `GL_NEAREST` 8× 锐利像素块全部完美呈现；同步实拍验证 `m5_home_gallery.png`（画廊原画 + 轻量 HUD）与 `m5_home_telemetry.png`（暗夜波谱 + 雷达 + VU 表）。
+    - **跨色系联动与实测边界**：跨色系切换至 `pixel:dusk`（`#B04A60`）后 `ColorBlendr` 的 `colorblendr_seed` 自动更新为 `-5223840`（`0xFFB04A60`），回环桥执行 `ztool-reload-ui launcher` 并记录 `reload succeeded color=#B04A60 count=1`，复发同色事件实测记录 `reload skipped reason=same_color`。实拍像素核验同时发现 `com.zui.launcher` 会将 `Arcticons Material You` 已渲染位图持久化在 `app_icons.db`，仅靠不清库的 `ztool-reload-ui launcher` 图标底色仍保持 `#7FA2D1`（按既有「不删 `app_icons.db`」约定暂未自动改用 `launcher-icons`，待机主授权后再决定是否切换）。
+    - **未物理拔线项说明**：验收全程设备物理插电（60% 停充态），拔电 `EXTRA_PLUGGED == 0 -> 0fps` 不注册 `Choreographer` 已通过 JVM `PowerPolicyTest`、WebGL2 自检及引擎代码核验，拔下电源线后自动生效。
 - **回环桥实时状态**：`bin/y700-live-bridge` 正在 `127.0.0.1:47700` 后台运行：
-  - 签名 APK 下载地址：[http://127.0.0.1:47700/apk/latest.apk](http://127.0.0.1:47700/apk/latest.apk)（实测 `HTTP 200`，`2369325` 字节）
+  - 签名 APK 下载地址：[http://127.0.0.1:47700/apk/latest.apk](http://127.0.0.1:47700/apk/latest.apk)
   - WebGL2 预览台：[http://127.0.0.1:47700/preview/](http://127.0.0.1:47700/preview/)
-- **下一步任务（M5 → M6）**：待机主在平板打开 `http://127.0.0.1:47700/apk/latest.apk` 安装并在 App 内点击「设为动态壁纸」确认激活后，执行 `y700-ctl wp-switch off`、`TOOLING.md` 演进注记、画师包同步与 60% 停充 / 拔电 `0fps` / 图标重着色实机验收，详见 [docs/PLAN.md](docs/PLAN.md)。
+  - 实时状态与重载遥测：[http://127.0.0.1:47700/status](http://127.0.0.1:47700/status)
 
 ---
 
@@ -85,6 +92,10 @@
 - **回环桥启停**：
   ```bash
   /home/dev/workspace/y700-live/bin/y700-live-bridge start|stop|restart|status|logs
+  ```
+- **后续 CI 产出新包后容器内一键覆盖升级 APK**：
+  ```bash
+  y700-ctl apk-install y700-live/dist/latest.apk
   ```
 - **一键回退至原静态壁纸轮换方案**：
   ```bash

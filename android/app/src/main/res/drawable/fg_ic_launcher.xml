@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Layer 1: Smoked Monet Quartz interlocking prism chassis (cut away around blade and core) -->
+    <path
+        android:fillAlpha="0.38"
+        android:fillColor="@color/livetheme_quartz_fill"
+        android:pathData="M54,20 L83.5,37 L83.5,62.5 L72.5,56.2 L72.5,43.2 L54,32.5 L35.5,43.2 L35.5,54.8 L24.5,48.5 L24.5,37 Z M24.5,63.2 L35.5,69.5 L35.5,71.2 L54,81.8 L72.5,71.2 L72.5,69.5 L83.5,75.8 L54,92.8 L24.5,75.8 Z"
+        android:strokeAlpha="0.54"
+        android:strokeColor="@color/livetheme_quartz_rim"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.0" />
+
+    <!-- Layer 2: Razor-sharp AD-2 primary wave-aperture blade -->
+    <path
+        android:fillColor="@color/livetheme_blade"
+        android:pathData="M22,56.5 C31.5,56.5 36.2,37.5 45.8,37.5 C54.5,37.5 57.5,69.5 66.2,69.5 C72.2,69.5 76.2,61.2 84.5,56.5 C86.2,55.5 87.8,56.8 87.0,58.6 C82.0,69.2 74.8,76.8 65.8,76.8 C54.2,76.8 50.8,47.2 44.6,47.2 C38.8,47.2 35.0,63.8 23.2,63.8 C20.4,63.8 19.4,56.5 22,56.5 Z" />
+
+    <!-- Layer 3: Soft pinpoint halo around signal core -->
+    <path
+        android:fillAlpha="0.26"
+        android:fillColor="@color/livetheme_core"
+        android:pathData="M71.5,31.2 A8.8,8.8 0 1,0 71.5,48.8 A8.8,8.8 0 1,0 71.5,31.2 Z" />
+
+    <!-- Layer 4: Pinpoint tertiary signal core -->
+    <path
+        android:fillColor="@color/livetheme_core"
+        android:pathData="M71.5,34.4 A5.6,5.6 0 1,0 71.5,45.6 A5.6,5.6 0 1,0 71.5,34.4 Z" />
+</vector>

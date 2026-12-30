@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="livetheme_bg">@android:color/system_neutral1_100</color>
+    <color name="livetheme_blade">@android:color/system_accent1_800</color>
+    <color name="livetheme_quartz_fill">@android:color/system_neutral2_600</color>
+    <color name="livetheme_quartz_rim">@android:color/system_accent1_700</color>
+    <color name="livetheme_core">@android:color/system_accent3_500</color>
+</resources>

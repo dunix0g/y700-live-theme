@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="livetheme_bg">#141318</color>
+    <color name="livetheme_blade">#F3EDFF</color>
+    <color name="livetheme_quartz_fill">#C9C4D6</color>
+    <color name="livetheme_quartz_rim">#F5F2FA</color>
+    <color name="livetheme_core">#8CE2B0</color>
+</resources>

@@ -12,6 +12,11 @@ BRIDGE_SCRIPT="$ROOT_DIR/tools/bridge.py"
 HOST="127.0.0.1"
 PORT="${Y700_BRIDGE_PORT:-47700}"
 HEALTH_URL="http://${HOST}:${PORT}/healthz"
+SYSTEMD_UNIT="${Y700_BRIDGE_UNIT:-y700-live-bridge.service}"
+
+if [[ -z "${XDG_RUNTIME_DIR:-}" && -d "/run/user/$(id -u)" ]]; then
+  export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+fi
 
 is_pid_running() {
   local pid="$1"
@@ -32,8 +37,42 @@ probe_healthz() {
   fi
 }
 
+has_systemd_unit() {
+  command -v systemctl >/dev/null 2>&1 && systemctl --user cat "$SYSTEMD_UNIT" >/dev/null 2>&1
+}
+
+systemd_main_pid() {
+  systemctl --user show -p MainPID --value "$SYSTEMD_UNIT" 2>/dev/null || true
+}
+
+wait_for_healthz() {
+  local i
+  for ((i = 0; i < 50; i++)); do
+    if probe_healthz; then
+      return 0
+    fi
+    sleep 0.1
+  done
+  return 1
+}
+
 cmd_start() {
   mkdir -p "$STATE_DIR"
+
+  if has_systemd_unit; then
+    if systemctl --user is-active --quiet "$SYSTEMD_UNIT" && probe_healthz; then
+      echo "y700-live-bridge already running via systemd --user (unit=${SYSTEMD_UNIT}, pid=$(systemd_main_pid), url=http://${HOST}:${PORT})"
+      return 0
+    fi
+    systemctl --user start "$SYSTEMD_UNIT"
+    if wait_for_healthz; then
+      echo "y700-live-bridge started via systemd --user (unit=${SYSTEMD_UNIT}, pid=$(systemd_main_pid), url=http://${HOST}:${PORT})"
+      return 0
+    fi
+    echo "y700-live-bridge timed out waiting for ${HEALTH_URL} (unit=${SYSTEMD_UNIT})" >&2
+    return 1
+  fi
+
   local existing_pid
   existing_pid="$(read_pid)"
   if is_pid_running "$existing_pid" && probe_healthz; then
@@ -86,6 +125,13 @@ cmd_start() {
 }
 
 cmd_stop() {
+  if has_systemd_unit; then
+    systemctl --user stop "$SYSTEMD_UNIT"
+    rm -f "$PID_FILE"
+    echo "y700-live-bridge stopped via systemd --user (unit=${SYSTEMD_UNIT})"
+    return 0
+  fi
+
   local pid
   pid="$(read_pid)"
   if [[ -z "$pid" ]]; then
@@ -111,7 +157,38 @@ cmd_stop() {
   echo "y700-live-bridge stopped"
 }
 
+cmd_restart() {
+  if has_systemd_unit; then
+    mkdir -p "$STATE_DIR"
+    systemctl --user restart "$SYSTEMD_UNIT"
+    if wait_for_healthz; then
+      echo "y700-live-bridge restarted via systemd --user (unit=${SYSTEMD_UNIT}, pid=$(systemd_main_pid), url=http://${HOST}:${PORT})"
+      return 0
+    fi
+    echo "y700-live-bridge timed out waiting for ${HEALTH_URL} after restart (unit=${SYSTEMD_UNIT})" >&2
+    return 1
+  fi
+
+  cmd_stop
+  cmd_start
+}
+
 cmd_status() {
+  if has_systemd_unit; then
+    local pid
+    pid="$(systemd_main_pid)"
+    if systemctl --user is-active --quiet "$SYSTEMD_UNIT" && probe_healthz; then
+      echo "y700-live-bridge running via systemd --user (unit=${SYSTEMD_UNIT}, pid=${pid}, url=http://${HOST}:${PORT})"
+      return 0
+    fi
+    if systemctl --user is-active --quiet "$SYSTEMD_UNIT"; then
+      echo "y700-live-bridge systemd --user unit active (unit=${SYSTEMD_UNIT}, pid=${pid}) but healthz failed"
+      return 1
+    fi
+    echo "y700-live-bridge stopped (unit=${SYSTEMD_UNIT})"
+    return 1
+  fi
+
   local pid
   pid="$(read_pid)"
   if is_pid_running "$pid" && probe_healthz; then
@@ -121,6 +198,10 @@ cmd_status() {
   if is_pid_running "$pid"; then
     echo "y700-live-bridge process alive (pid=${pid}) but healthz failed"
     return 1
+  fi
+  if probe_healthz; then
+    echo "y700-live-bridge endpoint responding on http://${HOST}:${PORT} (external process)"
+    return 0
   fi
   echo "y700-live-bridge stopped"
   return 1
@@ -148,8 +229,7 @@ case "${1:-}" in
     cmd_stop
     ;;
   restart)
-    cmd_stop
-    cmd_start
+    cmd_restart
     ;;
   status)
     cmd_status

@@ -36,7 +36,7 @@
     - **60% 停充保护真机实测**：宿主 `y700-diag` 处于 `AC powered: true, status: 4 (BATTERY_STATUS_NOT_CHARGING), level: 59%` 状态下，`GET /status` 实测 `plugged: true, visible: true, target_fps: 60`（10 秒内帧数 `3053 -> 3653`，精确 `60.0 FPS`）；前台打开 `SwitcherActivity` 遮挡桌面后自动切换为 `visible: false, target_fps: 0` 且帧数锁定在 `3895` 零增长。
     - **Adreno 750 真机 GLSL 精度热修**：全部 12 份片元着色器补齐 `precision highp int;` 消除 Adreno 750 16 位 `mediump int` 溢出，实拍 `m5_home_pixel_fixed.png` 确认 `GL_NEAREST` 8× 锐利像素块完美呈现。
     - **物理拔电 `0fps` 静态保电真机实测（已通过）**：物理拔线后 `GET /status` 立即切换为 `plugged: false, visible: true, target_fps: 0`；整分跨度 `05:02:00Z -> 05:03:00Z` 仅在 `:00` 时钟跳变绘制 1 帧（`15655 -> 15656`），分钟内 41 秒静置帧数增量为 `0`，实拍 `m5_home_unplugged_eco.png` 显示 `BAT 59% · ECO // STATIC · 0FPS`；拔电手动切画落定后立即回归 `0fps`（35 秒增量 `0`）。
-- **回环桥实时状态**：`bin/y700-live-bridge` 正在 `127.0.0.1:47700` 后台运行：
+- **回环桥实时状态**：已由用户态 `systemd --user`（`y700-live-bridge.service`）在 `127.0.0.1:47700` 常驻托管；`bin/y700-live-bridge` 自动委托 `systemctl --user`（非交互 Shell 自动补齐 `XDG_RUNTIME_DIR`，无 unit 环境自动回退 PID 文件模式）：
   - 签名 APK 下载地址：[http://127.0.0.1:47700/apk/latest.apk](http://127.0.0.1:47700/apk/latest.apk)
   - WebGL2 预览台：[http://127.0.0.1:47700/preview/](http://127.0.0.1:47700/preview/)
   - 实时状态与重载遥测：[http://127.0.0.1:47700/status](http://127.0.0.1:47700/status)
@@ -110,7 +110,7 @@
 
 ## 4. 运维与一键回退命令
 
-- **回环桥启停**：
+- **回环桥启停（自动委托 `systemd --user` 的 `y700-live-bridge.service`，无 unit 时回退 PID 模式）**：
   ```bash
   /home/dev/workspace/y700-live/bin/y700-live-bridge start|stop|restart|status|logs
   ```
